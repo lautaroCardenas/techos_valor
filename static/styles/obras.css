@@ -32,6 +32,10 @@
   gap: var(--space-3);
 }
 
+.obras__dropdown {
+  max-width: 20rem;
+}
+
 .obras__btn {
   display: flex;
   align-items: center;
@@ -317,6 +321,26 @@
 .obranueva__campo > div:has(> input[type="checkbox"]) label {
   color: var(--text-color);
   cursor: pointer;
+}
+
+.obranueva__visitas__agregar {
+  padding: 0.45rem 1rem;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  background: transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  color: var(--primary-color);
+  border: 1.5px solid var(--primary-color);
+  transition: all 0.2s ease;
+}
+.obranueva__visitas__agregar:hover {
+  color: #fff;
+  background: var(--primary-color);
 }
 
 .obranueva__btn {
@@ -881,8 +905,28 @@
     padding-bottom: 0;
   }
 
+  .obras__form {
+    flex-direction: column;
+  }
+
+  .obras__filtros__fila {
+    display: flex;
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .obras__dropdown {
+    flex: 1;
+  }
+
   .obranueva__btn {
     align-self: stretch;
+  }
+
+  .obranueva__cliente {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
   }
   .cliente__modal__contenido {
     padding: var(--space-3);
@@ -912,6 +956,9 @@
 
   .obradetalle__btn {
     width: 100%;
+  }
+  .obradetalle__titulo__fila {
+    align-items: center;
   }
 
   .obradetallle__titulo,

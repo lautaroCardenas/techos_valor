@@ -28,6 +28,8 @@ def obras_total(request):
     obras = (Obra.objects.select_related('cliente', 'zona', 'estado').prefetch_related("fechas_visita").order_by('fecha_contacto'))
 
     search_input = request.GET.get('search', '').strip()
+    filtro_estado = request.GET.get('estado', '').strip()
+
     if (search_input):
         obras = obras.filter(
             Q(cliente__nombre__icontains=search_input) | 
@@ -36,7 +38,13 @@ def obras_total(request):
             Q(zona__localidad__icontains=search_input)
         )
 
-    return render(request, 'obras/obras.html', {'obras': obras, 'search_input': search_input})
+    if filtro_estado == 'curso':
+        obras = obras.filter(
+            Q(fecha_fin__isnull=True) |
+            Q(fecha_fin__gt=timezone.localdate())
+        )    
+
+    return render(request, 'obras/obras.html', {'obras': obras, 'search_input': search_input, 'filtro_estado': filtro_estado})
 
 def obra_detalle(request, pk):
     
@@ -188,6 +196,14 @@ def obra_actualizar(request, pk):
 
     if request.method == 'POST':
         obra_form = ObraForm(request.POST, instance=obra)
+        if not request.POST.get('fecha_inicio'):
+            obra_form.data = obra_form.data.copy()
+            obra_form.data['fecha_inicio'] = obra.fecha_inicio
+
+        if not request.POST.get('fecha_fin'):
+            obra_form.data = obra_form.data.copy()
+            obra_form.data['fecha_fin'] = obra.fecha_fin
+        
         cliente_form = ClienteForm(request.POST, instance=obra.cliente)
         formset = FechaVisitaFormSet(request.POST or None, instance=obra, prefix='visitas')
 

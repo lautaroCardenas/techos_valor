@@ -19,14 +19,30 @@
   <div class="pagos__buscar">
     <form action="" method="get" class="pagos__form">
       <input type="text" class="pagos__input" name="search_input" value="{{ search_input }}" placeholder="Buscar pagos por nombre y apellido del cliente...">
-      <label class="pagos__negocio">
-        <input type="checkbox" class="pagos__negocio__input" name="negocio" {% if negocio_filter %}checked{% endif %}>
-        Negocio
-      </label>
-      <button class="pagos__btn">
-        <svg class="pagos__btn__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
-        <span class="pagos__btn__text">Buscar</span>
-      </button>
+     
+        <label class="pagos__negocio">
+          <input type="checkbox" class="pagos__negocio__input" name="negocio" {% if negocio_filter %}checked{% endif %}>
+          Negocio
+        </label>
+
+        <div class="pagos__filtros__fila">
+            <select name="estado" class="pagos__input pagos__dropdown">
+              <option value="" {% if estado_obra_filter == '' %}selected{% endif %}>
+                  Todas las obras
+              </option>
+
+              <option value="curso" {% if estado_obra_filter == 'curso' %}selected{% endif %}>
+                  Obras en curso
+              </option>
+            </select>
+          
+
+          <button class="pagos__btn">
+            <svg class="pagos__btn__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
+            <span class="pagos__btn__text">Buscar</span>
+          </button>
+        </div>
+
     </form>
   </div>
 
