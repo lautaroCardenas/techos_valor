@@ -1,0 +1,33 @@
+# Configuración de Render (Blueprint). Se crea desde el panel: New > Blueprint > este repo.
+# Las claves marcadas con sync: false se completan a mano en el panel (no van a git).
+services:
+  - type: web
+    name: techos-valor
+    runtime: python
+    plan: free
+    # Lo más cerca de la base de producción en Neon (AWS us-east-1).
+    region: virginia
+    branch: main
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.6
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      # 2 procesos: entran en los 512 MB del plan Free.
+      - key: WEB_CONCURRENCY
+        value: "2"
+      # Base de producción en Neon (distinta de la que usa el equipo para desarrollar).
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_SSLMODE
+        value: require
