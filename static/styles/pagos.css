@@ -33,6 +33,10 @@
   flex: 1;
 }
 
+.pagos__dropdown {
+  max-width: 20rem;
+}
+
 .pagos__negocio {
   display: flex;
   align-items: center;
@@ -670,10 +674,19 @@
     display: none;
   }
   .pagos__form {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: start;
+    width: 100%;
+  }
+
+  .pagos__filtros__fila {
+    width: 100%;
+    display: flex;
+    gap: var(--space-2);
   }
 
   .pagos__negocio {
+    width: 100%;
     flex: 1;
   }
 

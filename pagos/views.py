@@ -7,6 +7,7 @@ from django.db.models import Q, Sum, F, Value, DecimalField
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from servicios.envio_unico import envio_unico
+from django.utils import timezone
 
 # Create your views here.
 def pagos_total(request):
@@ -20,6 +21,7 @@ def pagos_total(request):
 
     search_input = request.GET.get('search_input', '').strip()
     negocio_filter = request.GET.get('negocio', '').strip()
+    estado_obra_filter = request.GET.get('estado', '').strip()
 
     presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona').order_by('obra')
 
@@ -34,6 +36,12 @@ def pagos_total(request):
             obra__negocio=True
         )
 
+    if estado_obra_filter == 'curso':
+        presupuestos = presupuestos.filter(
+            Q(obra__fecha_fin__isnull=True) |
+            Q(obra__fecha_fin__gt=timezone.localdate()) 
+        )
+
     # presupuestos = Presupuesto.objects.filter(
     #     aceptado=True
     # ).select_related('obra__cliente').order_by('obra')
@@ -45,7 +53,7 @@ def pagos_total(request):
 
         p.resto_actual = ultimo_pago.resto if ultimo_pago else p.monto
 
-    return render(request, 'pagos/pagos.html', {'pagos': pagos, 'presupuestos': presupuestos, 'search_input': search_input, 'negocio_filter': negocio_filter})
+    return render(request, 'pagos/pagos.html', {'pagos': pagos, 'presupuestos': presupuestos, 'search_input': search_input, 'negocio_filter': negocio_filter, 'estado_obra_filter': estado_obra_filter})
 
 def pago_detalle(request, obra_pk, presupuesto_pk):
     try:
