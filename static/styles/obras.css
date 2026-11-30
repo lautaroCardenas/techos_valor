@@ -32,6 +32,11 @@
   gap: var(--space-3);
 }
 
+.obras__filtros__fila {
+  display: flex;
+  gap: var(--space-2);
+}
+
 .obras__dropdown {
   max-width: 20rem;
 }

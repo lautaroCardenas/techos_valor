@@ -59,6 +59,11 @@
   cursor: pointer;
 }
 
+.pagos__filtros__fila {
+  display: flex;
+  gap: var(--space-2);
+}
+
 .pagos__btn {
   display: flex;
   align-items: center;
