@@ -25,7 +25,7 @@ class PresupuestoForm(OpcionVaciaMixin, forms.ModelForm):
     def clean_metro_2(self):
         metro_2 = self.cleaned_data.get('metro_2')
         if metro_2 <= 0:
-            raise forms.ValidationError("Los metros no pueden ser valores negativos")
+            raise forms.ValidationError("Los metros cuadrados tienen que ser mayores a 0.")
         return metro_2
 
     def clean_precio_metro(self):
