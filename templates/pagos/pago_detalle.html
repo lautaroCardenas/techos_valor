@@ -52,15 +52,15 @@
                     </div>
                     <div class="pagodetalle__card">
                         <p class="pagodetalle__card__titulo">Metros cuadrados</p>
-                        <p class="pagodetalle__card__valor">{{presupuesto.metro_2|floatformat:2}} m²</p>
+                        <p class="pagodetalle__card__valor">{{presupuesto.metro_2|floatformat:"2g"}} m²</p>
                     </div>
                     <div class="pagodetalle__card">
                         <p class="pagodetalle__card__titulo">Precio por metro</p>
-                        <p class="pagodetalle__card__valor">${{presupuesto.precio_metro|floatformat:2}}</p>
+                        <p class="pagodetalle__card__valor">${{presupuesto.precio_metro|floatformat:"2g"}}</p>
                     </div>
                     <div class="pagodetalle__card">
                         <p class="pagodetalle__card__titulo">Recargo</p>
-                        <p class="pagodetalle__card__valor">{{presupuesto.recargo_porcentaje}}%</p>
+                        <p class="pagodetalle__card__valor">{{presupuesto.recargo_porcentaje|floatformat:"-2"}}%</p>
                     </div>
                 </div>
 
@@ -71,7 +71,7 @@
 
                 <div class="pagodetalle__monto">
                     <p class="pagodetalle__monto__titulo">Monto</p>
-                    <p class="pagodetalle__monto__valor">${{presupuesto.monto|floatformat:2}}</p>
+                    <p class="pagodetalle__monto__valor">${{presupuesto.monto|floatformat:"2g"}}</p>
                 </div>
             </div>
         {% endif %}
@@ -103,14 +103,14 @@
                         {% for p in pagos %}
                             <tr>
                                 <td data-label="N°">{{ p.numero }}</td>
-                                <td data-label="Monto" class="pagodetalle__tabla__num">${{ presupuesto.monto|floatformat:2 }}</td>
-                                <td data-label="Monto pagado" class="pagodetalle__tabla__num">${{ p.monto_pagado|floatformat:2 }}</td>
+                                <td data-label="Monto" class="pagodetalle__tabla__num">${{ presupuesto.monto|floatformat:"2g" }}</td>
+                                <td data-label="Monto pagado" class="pagodetalle__tabla__num">${{ p.monto_pagado|floatformat:"2g" }}</td>
                                 {% if obra.negocio %}
-                                    <td data-label="Comisión" class="pagodetalle__tabla__num">{{ p.comision_porcentaje }}%</td>
+                                    <td data-label="Comisión" class="pagodetalle__tabla__num">{{ p.comision_porcentaje|floatformat:"-2" }}%</td>
                                 {% endif %}
-                                <td data-label="Resto" class="pagodetalle__tabla__num">${{ p.resto|floatformat:2 }}</td>
+                                <td data-label="Resto" class="pagodetalle__tabla__num">${{ p.resto|floatformat:"2g" }}</td>
                                 {% if obra.negocio %}
-                                    <td data-label="Monto comisión" class="pagodetalle__tabla__num">${{ p.comision_monto|floatformat:2 }}</td>
+                                    <td data-label="Monto comisión" class="pagodetalle__tabla__num">${{ p.comision_monto|floatformat:"2g" }}</td>
                                 {% endif %}
                                 <td  class="pagodetalle__tabla__num">
                                     {% if forloop.last %}

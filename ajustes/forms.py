@@ -12,6 +12,7 @@ class ProximaAccionForm(forms.ModelForm):
     class Meta:
         model = ProximaAccion
         fields = ['accion']
+        labels = {'accion': 'Acción'}
 
 class EstadoObraForm(forms.ModelForm):
     class Meta:

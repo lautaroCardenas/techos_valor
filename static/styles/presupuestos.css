@@ -991,10 +991,6 @@
     flex-direction: column;
   }
 
-  .presupuestos__btn__text {
-    display: none;
-  }
-
   .presupuestos__opciones {
     width: 100%;
   }
@@ -1015,19 +1011,24 @@
     width: 100%;
   }
 
+  /* En celular cada presupuesto ocupa una fila: así se lee el nombre y el estado
+     (antes se ocultaban y quedaban solo los íconos). */
   .presupuestos__btn__panel {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .presupuestos__btns {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     padding: 0.25rem var(--space-2);
   }
 
-  .lozenge {
-    display: none;
+  .presupuestos__btns .presupuesto__btn {
+    min-height: 2.75rem;
+  }
+
+  .presupuestos__btns .presupuesto__btn__delete {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
   }
   .presupuesto__tarjeta {
     flex-direction: column;
@@ -1092,5 +1093,11 @@
   .presupuesto__seccion {
     align-self: start;
     margin: var(--space-5) 0rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .presupuestos__btn__panel {
+    grid-template-columns: 1fr;
   }
 }

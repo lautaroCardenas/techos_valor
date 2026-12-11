@@ -66,6 +66,14 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// El aviso dice qué se va a borrar (cliente y número de presupuesto).
+function mostrarQueSeBorra(boton) {
+  const texto = document.getElementById("confirmacion__texto");
+  if (texto && boton.dataset.descripcion) {
+    texto.textContent = `¿Eliminar ${boton.dataset.descripcion}? No se puede deshacer.`;
+  }
+}
+
 botonesBorrar.forEach((boton) => {
   boton.addEventListener("click", () => {
     const presupuestoId = boton.dataset.presupuesto;
@@ -73,6 +81,7 @@ botonesBorrar.forEach((boton) => {
     if (!formBorrar || !modalConfirmacion) return;
 
     formBorrar.action = `/presupuestos/borrar/${presupuestoId}/`;
+    mostrarQueSeBorra(boton);
 
     modalConfirmacion.hidden = false;
   });

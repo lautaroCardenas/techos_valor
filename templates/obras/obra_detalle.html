@@ -38,6 +38,7 @@
                 <div class="obradetalle__editar">
                     <a href="{% url 'obras:obra_actualizar' obra.pk %}" class="obradetalle__btn">
                         <svg class="obradetale__btn__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0-2.97-2.97L9 12v3h3zM16 5l3 3"/></g></svg>
+                        <span class="obradetalle__btn__texto">Editar obra</span>
                     </a>
                 </div>
             </div>
@@ -63,7 +64,7 @@
                     </div>
                     <div class="obradetalle__data__item">
                         <p class="obradetalle__data__titulo">
-                            Proxima acción
+                            Próxima acción
                         </p>
                         <p class="obradetalle__data__valor">
                             {{obra.proxima_accion}}
@@ -71,7 +72,7 @@
                     </div>
                     <div class="obradetalle__data__item">
                         <p class="obradetalle__data__titulo">
-                            Garantia
+                            Garantía
                         </p>
                         <p class="obradetalle__data__valor">
                             {% if obra.garantia %}Vigente{% else %}Sin garantia{% endif %}
@@ -105,7 +106,7 @@
                     </div>
                     <div class="obradetalle__data__item">
                         <p class="obradetalle__data__titulo">
-                            Observacion
+                            Observación
                         </p>
                         <p class="obradetalle__data__valor">
                             {{obra.observacion}}

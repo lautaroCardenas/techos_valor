@@ -23,7 +23,7 @@ def pagos_total(request):
     negocio_filter = request.GET.get('negocio', '').strip()
     estado_obra_filter = request.GET.get('estado', '').strip()
 
-    presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona').order_by('obra')
+    presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona', 'material', 'superficie').order_by('obra')
 
     if (search_input):
         presupuestos = presupuestos.filter(

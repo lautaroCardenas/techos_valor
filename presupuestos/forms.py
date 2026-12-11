@@ -1,8 +1,9 @@
 from django import forms
 from obras.models import Obra
+from servicios.formularios import OpcionVaciaMixin
 from .models import Presupuesto, DescripcionPredeterminada
 
-class PresupuestoForm(forms.ModelForm):
+class PresupuestoForm(OpcionVaciaMixin, forms.ModelForm):
     guardar_como_predeterminada = forms.BooleanField(
         required=False,
         label="Guardar esta descripción como predeterminada para este material y superficie",
@@ -13,6 +14,13 @@ class PresupuestoForm(forms.ModelForm):
         # guardar_como_predeterminada no es del modelo: se lista acá solo para que
         # aparezca justo debajo de la descripción en los formularios con as_p.
         fields = ['metro_2', 'precio_metro', 'material', 'superficie', 'obra', 'observacion', 'recargo_porcentaje', 'descripcion_impresa', 'guardar_como_predeterminada', 'aceptado', 'utilizado']
+        labels = {
+            'metro_2': 'Metros cuadrados (m²)',
+            'precio_metro': 'Precio por m²',
+            'recargo_porcentaje': 'Recargo (%)',
+            'observacion': 'Observación',
+            'descripcion_impresa': 'Descripción (sale en el PDF)',
+        }
 
     def clean_metro_2(self):
         metro_2 = self.cleaned_data.get('metro_2')

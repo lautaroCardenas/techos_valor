@@ -1,14 +1,24 @@
 from django import forms
 from django.utils import timezone
 from .models import Obra, Cliente, FechaVisita
-from django.forms import inlineformset_factory  
+from django.forms import inlineformset_factory
+from servicios.formularios import OpcionVaciaMixin
 
-class ObraForm(forms.ModelForm):
+class ObraForm(OpcionVaciaMixin, forms.ModelForm):
 
     class Meta:
         model = Obra
         fields = ['cliente', 'direccion', 'zona', 'observacion', 'negocio', 'estado', 'garantia', 'proxima_accion', 'fecha_inicio', 'fecha_fin']
         widgets =  {'fecha_inicio': forms.DateInput(attrs={'type':'date'}), 'fecha_fin': forms.DateInput(attrs={'type':'date'})}
+        labels = {
+            'direccion': 'Dirección',
+            'observacion': 'Observación',
+            'negocio': 'Es del negocio',
+            'garantia': 'Garantía',
+            'proxima_accion': 'Próxima acción',
+            'fecha_inicio': 'Fecha de inicio',
+            'fecha_fin': 'Fecha de fin',
+        }
 
     def clean(self):
         cleaned_data = super().clean()
@@ -28,6 +38,7 @@ class ClienteForm(forms.ModelForm):
     class Meta:
         model = Cliente
         fields = ['nombre', 'apellido', 'telefono']
+        labels = {'telefono': 'Teléfono'}
     def clean_nombre(self):
         nombre = self.cleaned_data['nombre'].strip()
 
