@@ -1,14 +1,26 @@
+import re
 from django import forms
 from django.utils import timezone
 from .models import Obra, Cliente, FechaVisita
-from django.forms import inlineformset_factory  
+from django.forms import inlineformset_factory
+from servicios.formularios import OpcionVaciaMixin
+from servicios.helpers import colapsar_espacios
 
-class ObraForm(forms.ModelForm):
+class ObraForm(OpcionVaciaMixin, forms.ModelForm):
 
     class Meta:
         model = Obra
         fields = ['cliente', 'direccion', 'zona', 'observacion', 'negocio', 'estado', 'garantia', 'proxima_accion', 'fecha_inicio', 'fecha_fin']
         widgets =  {'fecha_inicio': forms.DateInput(attrs={'type':'date'}), 'fecha_fin': forms.DateInput(attrs={'type':'date'})}
+        labels = {
+            'direccion': 'Dirección',
+            'observacion': 'Observación',
+            'negocio': 'Es del negocio',
+            'garantia': 'Garantía',
+            'proxima_accion': 'Próxima acción',
+            'fecha_inicio': 'Fecha de inicio',
+            'fecha_fin': 'Fecha de fin',
+        }
 
     def clean(self):
         cleaned_data = super().clean()
@@ -24,32 +36,40 @@ class ObraForm(forms.ModelForm):
 
         return cleaned_data
 
+def _es_nombre_valido(texto):
+    """Letras separadas por espacios o guiones ("María José", "Pérez-Gómez")."""
+    return bool(re.fullmatch(r"[^\W\d_]+(?:[ -][^\W\d_]+)*", texto))
+
+
 class ClienteForm(forms.ModelForm):
     class Meta:
         model = Cliente
         fields = ['nombre', 'apellido', 'telefono']
+        labels = {'telefono': 'Teléfono'}
     def clean_nombre(self):
-        nombre = self.cleaned_data['nombre'].strip()
+        nombre = colapsar_espacios(self.cleaned_data['nombre'])
 
-        if not nombre.replace(" ", "").isalpha():
+        if not _es_nombre_valido(nombre):
             raise forms.ValidationError(
-                "El nombre solo puede contener letras."
+                "El nombre solo puede contener letras, espacios o guiones."
             )
 
         return nombre
 
     def clean_apellido(self):
-        apellido = self.cleaned_data['apellido'].strip()
+        apellido = colapsar_espacios(self.cleaned_data['apellido'])
 
-        if not apellido.replace(" ", "").isalpha():
+        if not _es_nombre_valido(apellido):
             raise forms.ValidationError(
-                "El apellido solo puede contener letras."
+                "El apellido solo puede contener letras, espacios o guiones."
             )
 
         return apellido
 
     def clean_telefono(self):
-        telefono = self.cleaned_data['telefono'].strip()
+        # Se aceptan espacios, guiones, paréntesis y "+" al escribirlo ("351 555-1234"),
+        # pero se guardan solo los números.
+        telefono = re.sub(r"[\s\-()+]", "", self.cleaned_data['telefono'])
 
         if not telefono.isdigit():
             raise forms.ValidationError(
@@ -72,7 +92,9 @@ class FechaVisitaForm(forms.ModelForm):
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
 
-        if fecha and fecha < timezone.localdate():
+        # Solo se controla si la fecha es nueva o se cambió: una visita que ya pasó
+        # no tiene que impedir guardar otros cambios de la obra.
+        if fecha and 'fecha' in self.changed_data and fecha < timezone.localdate():
             raise forms.ValidationError(
                 "La fecha de visita no puede ser anterior a la fecha actual."
             )

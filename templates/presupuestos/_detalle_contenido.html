@@ -54,11 +54,11 @@
             </div>
             <div class="presupuesto__tarjeta">
                 <span class="presupuesto__tarjeta__label">Metros cuadrados</span>
-                <strong class="presupuesto__tarjeta__valor">{{ presupuesto.metro_2|floatformat:2 }} m²</strong>
+                <strong class="presupuesto__tarjeta__valor">{{ presupuesto.metro_2|floatformat:"2g" }} m²</strong>
             </div>
             <div class="presupuesto__tarjeta">
                 <span class="presupuesto__tarjeta__label">Recargo</span>
-                <strong class="presupuesto__tarjeta__valor">{{ presupuesto.recargo_porcentaje|floatformat:2 }}%</strong>
+                <strong class="presupuesto__tarjeta__valor">{{ presupuesto.recargo_porcentaje|floatformat:"-2" }}%</strong>
             </div>
         </div>
 
@@ -86,8 +86,8 @@
                     <tbody>
                         <tr>
                             <td>{{ presupuesto.material.material }}</td>
-                            <td class="presupuesto__tabla__num">{{ presupuesto.precio_metro|floatformat:2 }}</td>
-                            <td class="presupuesto__tabla__num">{{ presupuesto.metro_2|floatformat:2 }}</td>
+                            <td class="presupuesto__tabla__num">{{ presupuesto.precio_metro|floatformat:"2g" }}</td>
+                            <td class="presupuesto__tabla__num">{{ presupuesto.metro_2|floatformat:"2g" }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -96,7 +96,7 @@
 
         <div class="presupuesto__total">
             <span class="presupuesto__total__label">Total del presupuesto</span>
-            <strong class="presupuesto__total__monto">{{ presupuesto.monto|floatformat:2 }}</strong>
+            <strong class="presupuesto__total__monto">{{ presupuesto.monto|floatformat:"2g" }}</strong>
         </div>
 
         <section class="presupuesto__seccion">

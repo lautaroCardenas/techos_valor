@@ -18,7 +18,7 @@
 
   <div class="pagos__buscar">
     <form action="" method="get" class="pagos__form">
-      <input type="text" class="pagos__input" name="search_input" value="{{ search_input }}" placeholder="Buscar pagos por nombre y apellido del cliente...">
+      <input type="text" class="pagos__input" name="search_input" value="{{ search_input }}" placeholder="Buscar por cliente...">
      
         <label class="pagos__negocio">
           <input type="checkbox" class="pagos__negocio__input" name="negocio" {% if negocio_filter %}checked{% endif %}>
@@ -61,6 +61,10 @@
                 <p class="pagos__obra__particular">Particular</p>
               {% endif %}
             </div>
+            {# Identifica el presupuesto: un cliente puede tener varios en la lista. #}
+            <p class="pagos__obra__presupuesto">
+              {{ p.material }} · {{ p.superficie }} · {{ p.metro_2|floatformat:"-2g" }} m²
+            </p>
             <div class="pagos__data__item">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="#6b7280" d="M16 10c0-2.21-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4s4-1.79 4-4m-6 0c0-1.1.9-2 2-2s2 .9 2 2s-.9 2-2 2s-2-.9-2-2"/><path fill="#6b7280" d="M11.42 21.81c.17.12.38.19.58.19s.41-.06.58-.19c.3-.22 7.45-5.37 7.42-11.82c0-4.41-3.59-8-8-8s-8 3.59-8 8c-.03 6.44 7.12 11.6 7.42 11.82M12 4c3.31 0 6 2.69 6 6c.02 4.44-4.39 8.43-6 9.74c-1.61-1.31-6.02-5.29-6-9.74c0-3.31 2.69-6 6-6"/></svg>
               <p class="pagos__obra__direccion">
@@ -78,11 +82,11 @@
             <div class="pagos__obra__montos">
               <div class="pagos__obra__monto">
                 <p class="pagos__obra__label">Monto</p>
-                <p class="pagos__obra__valor">${{ p.monto|floatformat:2 }}</p>
+                <p class="pagos__obra__valor">${{ p.monto|floatformat:"2g" }}</p>
               </div>
                 <div class="pagos__obra__monto">
                   <p class="pagos__obra__label">Resto</p>
-                  <p class="pagos__obra__valor valor__resto">${{ p.resto_actual|floatformat:2 }}</p>
+                  <p class="pagos__obra__valor valor__resto">${{ p.resto_actual|floatformat:"2g" }}</p>
                   
                 </div>
              

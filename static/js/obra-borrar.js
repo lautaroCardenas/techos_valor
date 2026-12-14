@@ -15,6 +15,10 @@ botonesBorrarObras.forEach((botonObra) => {
     if (!obraId || !formBorrarObras || !modalObras) return;
 
     formBorrarObras.action = `/obras/borrar/${obraId}/`;
+    const texto = document.getElementById("confirmacion__texto");
+    if (texto && botonObra.dataset.descripcion) {
+      texto.textContent = `¿Eliminar ${botonObra.dataset.descripcion}? No se puede deshacer.`;
+    }
     modalObras.hidden = false;
   });
 });

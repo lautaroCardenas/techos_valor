@@ -437,13 +437,17 @@ textarea:focus {
     flex: 1;
   }
 
+  /* Ícono con el nombre abajo: solo con íconos no se sabía qué era cada uno. */
   .navbar__link {
     width: 100%;
-    padding: var(--space-2) var(--space-3);
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: var(--space-1) var(--space-2);
   }
 
   .navbar__link__text {
-    display: none;
+    font-size: 0.7rem;
+    line-height: 1.1;
   }
 
   .navbar__link__svg {
@@ -482,7 +486,7 @@ textarea:focus {
   }
 
   .navbar__link {
-    padding: var(--space-2);
+    padding: var(--space-1);
   }
 
   .navbar__link__svg {
