@@ -26,7 +26,7 @@ def obra_finalizada(obra):
 def obras_total(request):
     # El template muestra cliente, zona y estado de cada obra: se traen con un JOIN
     # en la misma consulta en vez de una consulta extra por obra.
-    obras = (Obra.objects.select_related('cliente', 'zona', 'estado').prefetch_related("fechas_visita").order_by('fecha_contacto'))
+    obras = (Obra.objects.select_related('cliente', 'zona', 'estado').prefetch_related("fechas_visita").order_by('-fecha_contacto'))
 
     search_input = request.GET.get('search', '').strip()
     filtro_estado = request.GET.get('estado', '').strip()

@@ -131,6 +131,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (data.ok) {
       dialogo.close();
       calendar.refetchEvents();
+    } else {
+      errores.textContent = Object.values(data.errors || {})
+        .flat()
+        .map((err) => err.message)
+        .join(" ");
     }
   });
 });
