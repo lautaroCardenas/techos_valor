@@ -33,6 +33,10 @@
   flex: 1;
 }
 
+.pagos__dropdown {
+  max-width: 20rem;
+}
+
 .pagos__negocio {
   display: flex;
   align-items: center;
@@ -53,6 +57,11 @@
   height: 1.25rem;
   accent-color: var(--primary-color);
   cursor: pointer;
+}
+
+.pagos__filtros__fila {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .pagos__btn {
@@ -119,6 +128,11 @@
   transform: translateY(-2px);
 }
 
+.pagos__obra.pago__completado {
+  border: 2px solid var(--success-color);
+  border-left: 0.5rem solid var(--success-color);
+}
+
 .pagos__obra__header {
   display: flex;
   align-items: center;
@@ -166,10 +180,29 @@
   background-color: var(--primary-color);
 }
 
+.pagos__data__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+
+.paagos__data__item {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .pagos__obra__direccion {
   color: var(--text-muted);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   text-transform: capitalize;
+}
+
+.pagos__obra__presupuesto {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--primary-color);
 }
 
 .pagos__obra__montos {
@@ -465,6 +498,11 @@
   background: var(--primary-color);
 }
 
+.cerrar__pagos__btn {
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
 .pago-modal {
   width: min(32rem, calc(100% - 2rem));
   max-height: calc(100vh - 2rem);
@@ -606,10 +644,10 @@
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  color: var(--danger-color);
-  background: transparent;
+  color: var(--surface-color);
+  background-color: var(--danger-color);
   border: none;
-  border-radius: 100%;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -617,8 +655,7 @@
 }
 
 .pagos__btn__delete:hover {
-  color: var(--surface-color);
-  background-color: var(--danger-color);
+  background-color: var(--danger-dark);
 }
 
 .pagos__btn__delete svg {
@@ -628,11 +665,41 @@
 
 @media (max-width: 768px) {
   .pagos {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2);
+    overflow: hidden;
     padding: var(--space-3);
   }
 
+  .pagos__header {
+    margin-top: var(--space-3);
+  }
+
+  .pagos__title {
+    font-size: 1.75rem;
+    text-align: start;
+  }
+
+  .pagos__btn__text {
+    display: none;
+  }
   .pagos__form {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: start;
+    width: 100%;
+  }
+
+  .pagos__filtros__fila {
+    width: 100%;
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .pagos__negocio {
+    width: 100%;
+    flex: 1;
   }
 
   .pagos__input {
@@ -642,6 +709,18 @@
   .pagos__panel {
     grid-template-columns: 1fr;
     margin-top: var(--space-4);
+  }
+
+  .pagodetalle {
+    padding: var(--space-5) var(--space-2);
+  }
+
+  .pagodetalle__titulo {
+    font-size: 1.5rem;
+  }
+
+  .pagodetalle__obra {
+    padding: var(--space-2);
   }
 
   .pagodetalle__monto {

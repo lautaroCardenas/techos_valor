@@ -200,23 +200,36 @@
 .presupuesto__aceptado,
 .presupuesto__rechazado,
 .presupuesto__dato__aceptado,
-.presupuesto__dato__noaceptado {
+.presupuesto__dato__noaceptado,
+.presupuesto__dato__utilizado {
   display: inline-block;
   margin-top: var(--space-2);
   padding: 0.2rem 0.85rem;
-  font-size: var(--fs-sm);
+  font-size: 1rem;
   font-weight: 500;
   border-radius: 999px;
 }
 .presupuesto__aceptado,
 .presupuesto__dato__aceptado {
-  color: var(--success-color);
-  background: #e6f4ea;
+  color: var(--success-dark);
+  background: var(--success-light);
 }
 .presupuesto__rechazado,
 .presupuesto__dato__noaceptado {
   color: var(--text-muted);
   background: #eceef1;
+}
+.presupuesto__dato__utilizado {
+  width: 100%;
+  color: var(--done-dark);
+  background-color: var(--done-light);
+}
+
+.presupuesto__meta__utilizado {
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--space-3);
+  text-align: center;
 }
 
 .presupuesto__botones {
@@ -228,7 +241,7 @@
 .presupuestos__btn__panel {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
@@ -248,6 +261,10 @@
   border: 1.5px solid var(--primary-color);
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+.presupuestonuevo__btn__obra {
+  margin-bottom: 2rem;
 }
 
 .presupuesto__btn:hover,
@@ -403,17 +420,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 100%;
-  background: transparent;
-  color: var(--danger-color);
+  border-radius: var(--radius-md);
+  background: var(--danger-color);
+  color: var(--surface-color);
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: var(--space-1);
   transition: all 0.2s ease;
 }
 
 .presupuesto__btn__delete:hover {
-  background-color: var(--danger-color);
+  background-color: var(--danger-dark);
   color: var(--surface-color);
 }
 
@@ -422,7 +439,7 @@
   align-items: center;
   gap: var(--space-1);
   /* padding: 0.4rem 0.5rem 0.4rem 1.25rem; */
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-2);
   color: var(--primary-color);
   background: transparent;
   border: 1.5px solid var(--primary-color);
@@ -450,6 +467,37 @@
 .presupuestos__btns .presupuesto__btn:hover {
   color: inherit;
   background: transparent;
+}
+
+.presupuesto__finalizado__preview {
+  color: var(--done-dark);
+  border: 1.5px solid var(--done-color);
+  border-left: 0.5rem solid var(--done-color);
+}
+
+.presupuesto__aceptado__preview {
+  color: var(--success-dark);
+
+  border: 1.5px solid var(--success-color);
+  border-left: 0.5rem solid var(--success-color);
+}
+.presupuestos__btns.presupuesto__aceptado__preview:has(
+    .presupuesto__btn:hover
+  ) {
+  color: #fff;
+  background-color: var(--success-dark);
+}
+
+.presupuestos__btns.presupuesto__finalizado__preview:has(
+    .presupuesto__btn:hover
+  ) {
+  color: #fff;
+  background-color: var(--done-color);
+}
+
+.presupuestos__btns:has(.presupuesto__btn:hover) .lozenge {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .modal__confirmacion {
@@ -557,9 +605,10 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border-color);
+  margin-bottom: var(--space-3);
+  /* padding-bottom: var(--space-4); */
+  /* margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-color); */
 }
 
 .presupuesto__eyebrow {
@@ -755,6 +804,36 @@
   height: 1.5rem;
 }
 
+.presupuestodetalle__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.presupuestodetalle__header__pdf__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.5rem;
+  padding: 0 0.85rem;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--accent-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.15s ease;
+}
+
+.presupuestodetalle__header__pdf__btn:hover {
+  background: var(--accent-dark);
+}
+
+.presupuestodetalle__header__pdf__btn svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
 .presupuesto__form__editar {
   display: flex;
   flex-direction: column;
@@ -876,19 +955,87 @@
 
 @media (max-width: 768px) {
   .presupuestos {
-    padding: var(--space-3);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2);
+    overflow: hidden;
   }
+
+  .presupuestos__header {
+    width: 100%;
+    /* font-size: 1.25rem; */
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .presupuestos__title {
+    font-size: 1.75rem;
+    text-align: start;
+  }
+
+  .presupuestos__subtitle {
+    margin-bottom: var(--space-4);
+  }
+
+  .presupuestos__btn__agregar {
+    width: 100%;
+    align-self: center;
+    padding: var(--space-3) 0.25rem;
+  }
+
+  .presupuestos__form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .presupuestos__opciones {
+    width: 100%;
+  }
+
   .presupuestos__opciones {
     flex-direction: column;
   }
+
+  .presupuestos__filtros {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1);
+  }
+
+  .presupuestos__mostrar {
+    margin-top: var(--space-3);
+  }
   .presupuestos__select {
     width: 100%;
+  }
+
+  /* En celular cada presupuesto ocupa una fila: así se lee el nombre y el estado
+     (antes se ocultaban y quedaban solo los íconos). */
+  .presupuestos__btn__panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .presupuestos__btns {
+    padding: 0.25rem var(--space-2);
+  }
+
+  .presupuestos__btns .presupuesto__btn {
+    min-height: 2.75rem;
+  }
+
+  .presupuestos__btns .presupuesto__btn__delete {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
   }
   .presupuesto__tarjeta {
     flex-direction: column;
   }
   .presupuesto__modal__contenido,
   .obra__modal__contentido {
+    max-height: 100%;
     padding: var(--space-3);
   }
   .presupuesto__dato strong {
@@ -902,5 +1049,55 @@
   .presupuesto__cancelar__editar,
   .presupuestoactualizar__btn {
     width: 100%;
+  }
+  .presupuesto__modal,
+  .obra__modal,
+  .modal__confirmacion {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .presupuesto__detalle {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .presupuestodetalle__header {
+    flex-direction: column;
+    align-self: start;
+    margin-right: 0;
+  }
+  .presupuestodetalle__acciones {
+    align-self: start;
+  }
+  .presupuesto__meta {
+    align-items: start;
+  }
+  .presupuesto__cabecera {
+    flex-direction: column;
+    gap: var(--space-2);
+    text-align: start;
+  }
+  .presupuesto__resumen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .presupuesto__tarjeta {
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+  }
+  .presupuesto__seccion {
+    align-self: start;
+    margin: var(--space-5) 0rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .presupuestos__btn__panel {
+    grid-template-columns: 1fr;
   }
 }

@@ -5,6 +5,9 @@ from obras.models import Obra
 from presupuestos.models import Presupuesto
 from django.db.models import Q, Sum, F, Value, DecimalField
 from django.db.models.functions import Coalesce
+from django.urls import reverse
+from servicios.envio_unico import envio_unico
+from django.utils import timezone
 
 # Create your views here.
 def pagos_total(request):
@@ -18,8 +21,9 @@ def pagos_total(request):
 
     search_input = request.GET.get('search_input', '').strip()
     negocio_filter = request.GET.get('negocio', '').strip()
+    estado_obra_filter = request.GET.get('estado', '').strip()
 
-    presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona').order_by('obra')
+    presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona', 'material', 'superficie').order_by('obra')
 
     if (search_input):
         presupuestos = presupuestos.filter(
@@ -30,6 +34,12 @@ def pagos_total(request):
     if negocio_filter:
         presupuestos = presupuestos.filter(
             obra__negocio=True
+        )
+
+    if estado_obra_filter == 'curso':
+        presupuestos = presupuestos.filter(
+            Q(obra__fecha_fin__isnull=True) |
+            Q(obra__fecha_fin__gt=timezone.localdate()) 
         )
 
     # presupuestos = Presupuesto.objects.filter(
@@ -43,20 +53,21 @@ def pagos_total(request):
 
         p.resto_actual = ultimo_pago.resto if ultimo_pago else p.monto
 
-    return render(request, 'pagos/pagos.html', {'pagos': pagos, 'presupuestos': presupuestos, 'search_input': search_input, 'negocio_filter': negocio_filter})
+    return render(request, 'pagos/pagos.html', {'pagos': pagos, 'presupuestos': presupuestos, 'search_input': search_input, 'negocio_filter': negocio_filter, 'estado_obra_filter': estado_obra_filter})
 
-def pago_detalle(request, pk):
+def pago_detalle(request, obra_pk, presupuesto_pk):
     try:
         obra = get_object_or_404(
-            Obra.objects.select_related('cliente'), pk=pk
+            Obra.objects.select_related('cliente', 'zona'), pk=obra_pk
         )
 
-        presupuesto = Presupuesto.objects.filter(
-            obra = obra, aceptado=True
-        ).order_by('-fecha_actual').first()
+        presupuesto = get_object_or_404(Presupuesto, pk=presupuesto_pk, obra=obra, aceptado=True)
 
         # pagos = Pagos.objects.none()
-        pagos = Pagos.objects.all()
+        pagos = Pagos.objects.filter(
+            presupuesto=presupuesto
+        ).order_by('numero')
+
         form_pago = PagosForm(presupuesto=presupuesto)
 
         if presupuesto:
@@ -75,6 +86,16 @@ def pago_detalle(request, pk):
         return render(request, 'not_found.html')
 
 
+def _destino_pago_duplicado(request):
+    presupuesto = Presupuesto.objects.filter(
+        pk=request.POST.get("presupuesto_id") or None
+    ).values("pk", "obra_id").first()
+    if presupuesto:
+        return reverse("pagos:pago_detalle", args=[presupuesto["obra_id"], presupuesto["pk"]])
+    return reverse("pagos:pagos_total")
+
+
+@envio_unico("Pago cargado correctamente", _destino_pago_duplicado)
 def pago_crear(request):
     if request.method == 'POST':
         presupuesto = get_object_or_404(
@@ -87,7 +108,7 @@ def pago_crear(request):
         
         if form_pago.is_valid():
             form_pago.save()
-            return redirect('pagos:pago_detalle', pk=presupuesto.obra_id)
+            return redirect('pagos:pago_detalle', obra_pk=presupuesto.obra_id, presupuesto_pk=presupuesto.pk)
 
         obra = presupuesto.obra
         pagos = Pagos.objects.filter(
@@ -107,15 +128,16 @@ def pago_borrar(request, pk):
     if request.method == 'POST':
         pago = get_object_or_404(Pagos, pk=pk)
 
-        obra_id = pago.presupuesto.obra_id
+        # obra_id = pago.presupuesto.obra_id
+        presupuesto = pago.presupuesto
 
         ultimo_pago = Pagos.objects.filter(
-            presupuesto=pago.presupuesto
+            presupuesto=presupuesto
         ).order_by('-numero').first()
 
         if ultimo_pago and ultimo_pago.pk == pago.pk:
             pago.delete()
 
-        return redirect('pagos:pago_detalle', pk=obra_id)
+        return redirect('pagos:pago_detalle', obra_pk=presupuesto.obra_id, presupuesto_pk=presupuesto.pk)
 
     return redirect('pagos:pagos_total')

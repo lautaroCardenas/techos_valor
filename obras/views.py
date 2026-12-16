@@ -2,45 +2,87 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Obra, FechaVisita
 from django.db.models import Q
 from django.contrib import messages
-from .forms import ObraForm, ClienteForm
+from .forms import ObraForm, ClienteForm, FechaVisitaFormSet
 from presupuestos.models import Presupuesto
+from django.urls import reverse
+from servicios.envio_unico import envio_unico
+from django.db import transaction
+from django.utils import timezone
 
 # Create your views here.
 
 EXTRA_TAGS = 'obras_messages'
 
+def obra_finalizada(obra):
+    if obra.fecha_fin and obra.fecha_fin <= timezone.localdate():
+       obra_completada = True
+       
+    else:
+        obra_completada = False
+    return obra_completada
+        
+
 def obras_total(request):
-    obras = Obra.objects.all().order_by('fecha_contacto')
+    # El template muestra cliente, zona y estado de cada obra: se traen con un JOIN
+    # en la misma consulta en vez de una consulta extra por obra.
+    obras = (Obra.objects.select_related('cliente', 'zona', 'estado').prefetch_related("fechas_visita").order_by('fecha_contacto'))
 
     search_input = request.GET.get('search', '').strip()
+    filtro_estado = request.GET.get('estado', '').strip()
+
     if (search_input):
         obras = obras.filter(
             Q(cliente__nombre__icontains=search_input) | 
             Q(cliente__apellido__icontains=search_input) |
-            Q(direccion__icontains=search_input)
+            Q(direccion__icontains=search_input) |
+            Q(zona__localidad__icontains=search_input)
         )
 
-    return render(request, 'obras/obras.html', {'obras': obras, 'search_input': search_input})
+    if filtro_estado == 'curso':
+        obras = obras.filter(
+            Q(fecha_fin__isnull=True) |
+            Q(fecha_fin__gt=timezone.localdate())
+        )    
+
+    return render(request, 'obras/obras.html', {'obras': obras, 'search_input': search_input, 'filtro_estado': filtro_estado})
 
 def obra_detalle(request, pk):
-    try:
-        obra = Obra.objects.get(pk=pk)
-        presupuestos = Presupuesto.objects.filter(
+    
+        obra = get_object_or_404(Obra.objects.select_related(
+            'cliente', 'zona', 'estado', 'proxima_accion'
+        ).prefetch_related('fechas_visita'), pk=pk)
+        presupuestos = list(Presupuesto.objects.filter(
             obra = obra
-        ).order_by('fecha_actual')
+        ).select_related('material', 'superficie').order_by('fecha_actual'))
+        # El detalle de cada presupuesto muestra datos de su obra: se reutiliza la
+        # obra que ya tenemos en vez de que cada presupuesto la vuelva a buscar.
+        for pres in presupuestos:
+            pres.obra = obra
 
         return render(request, 'obras/obra_detalle.html', {'obra': obra, 'presupuestos':presupuestos})
-    except: # Si no encuentra la obra con el id ingresado como parámetro, retorna un template de not found.
-        return render(request, 'not_found.html')
+    
+
+def _destino_cliente_duplicado(request):
+    if request.POST.get("origen") == "obra_crear":
+        return reverse("obras:obra_crear")
+    return reverse("presupuestos:presupuestos_total")
 
 
+# Con errores desde el modal de presupuestos también redirige: el guardado fue exitoso
+# solo si no se dejó la obra pendiente para volver a mostrarla.
+@envio_unico(
+    "Obra cargada correctamente",
+    lambda request: reverse("presupuestos:presupuestos_total"),
+    exito_si=lambda request, response: not request.session.get("abrir_modal_obra"),
+)
 def obra_crear(request):
     try:
         if request.method == 'POST':
             form = ObraForm(request.POST)
+            formset = FechaVisitaFormSet(request.POST, prefix='visitas')
 
-            if form.is_valid():
-                obra = guardar_obra_con_fecha(form)
+            if form.is_valid() and formset.is_valid():
+                obra = guardar_obra_con_visitas(form, formset)
                 campos_presupuesto = [
                     "metro_2",
                     "precio_metro",
@@ -60,17 +102,26 @@ def obra_crear(request):
                 if request.POST.get("origen") == "presupuestos":
                     request.session["abrir_modal_presupuesto"] = True
                 return redirect("presupuestos:presupuestos_total")
+            else:
+                if request.POST.get("origen") == "presupuestos":
+                    request.session["obra_pendiente"] = request.POST.dict()
+                    request.session["abrir_modal_obra"] = True
+
+                    return redirect("presupuestos:presupuestos_total")
         else:
+            formset = FechaVisitaFormSet(prefix='visitas')
             datos_obra = request.session.pop("obra_pendiente", {})
             form = ObraForm(initial=datos_obra)
         return render(request, 'obras/obra_crear.html', {
             'obra_form': form,
             'cliente_form': ClienteForm(),
             'abrir_modal_cliente': False,
+            'formset': formset
         })
     except:
         return render(request, 'not_found.html')
 
+@envio_unico("Cliente cargado correctamente", _destino_cliente_duplicado)
 def cliente_crear(request):
     try:
         if request.method != 'POST':
@@ -84,7 +135,7 @@ def cliente_crear(request):
             campos_obra = [
                 "cliente", "direccion", "zona", "observacion",
                 "negocio", "estado", "garantia",
-                "proxima_accion", "fecha_visita",
+                "proxima_accion", "fecha_visita", "fecha_inicio", "fecha_fin"
             ]
 
             campos_presupuesto = [
@@ -120,13 +171,22 @@ def cliente_crear(request):
             for campo in [
                 "cliente", "direccion", "zona", "observacion",
                 "negocio", "estado", "garantia",
-                "proxima_accion", "fecha_visita",
+                "proxima_accion", "fecha_visita", "fecha_inicio", "fecha_fin"
             ]
         }
+        request.session["cliente_pendiente"] = request.POST.dict()
+
+        if request.POST.get("origen") == "presupuestos":
+            request.session["abrir_modal_cliente"] = True
+            request.session["abrir_modal_obra"] = True
+            request.session["abrir_modal_presupuesto"] = True
+            return redirect("presupuestos:presupuestos_total")
+
         return render(request, "obras/obra_crear.html", {
             "obra_form": ObraForm(initial=datos_obra),
             "cliente_form": form_cliente,
             "abrir_modal_cliente": True,
+            'formset': FechaVisitaFormSet(prefix='visitas')
         })
     except:
         return render(request, 'not_found.html')
@@ -136,33 +196,22 @@ def obra_actualizar(request, pk):
 
     if request.method == 'POST':
         obra_form = ObraForm(request.POST, instance=obra)
+        if not request.POST.get('fecha_inicio'):
+            obra_form.data = obra_form.data.copy()
+            obra_form.data['fecha_inicio'] = obra.fecha_inicio
+
+        if not request.POST.get('fecha_fin'):
+            obra_form.data = obra_form.data.copy()
+            obra_form.data['fecha_fin'] = obra.fecha_fin
+        
         cliente_form = ClienteForm(request.POST, instance=obra.cliente)
+        formset = FechaVisitaFormSet(request.POST or None, instance=obra, prefix='visitas')
 
         obra_form.fields.pop('cliente') # Se van a editar los datos del cliente, no seleccionarlo de un desplegable.
 
-        if obra_form.is_valid() and cliente_form.is_valid():
+        if obra_form.is_valid() and cliente_form.is_valid() and formset.is_valid():
 
-            cliente_form.save()
-
-            obra = obra_form.save(commit=False)
-
-            fecha = obra_form.cleaned_data.get('fecha_visita')
-
-            if fecha:
-                ultima_fecha = FechaVisita.objects.order_by('-numero').first()
-                nuevo_numero = ultima_fecha.numero + 1 if ultima_fecha else 1
-
-                fecha_visita = FechaVisita.objects.create(
-                    numero=nuevo_numero,
-                    fecha=fecha
-                )
-
-                obra.fecha_visita = fecha_visita
-            else:
-                obra.fecha_visita = None
-
-            obra.save()
-            obra_form.save_m2m()
+            obra = guardar_obra_con_visitas(obra_form, formset, cliente_form)
 
             messages.success(request, 'Obra actualizada exitosamente.', extra_tags=EXTRA_TAGS)
 
@@ -171,35 +220,32 @@ def obra_actualizar(request, pk):
     else:
         obra_form = ObraForm(instance=obra)
         cliente_form = ClienteForm(instance=obra.cliente)
-
+        formset = FechaVisitaFormSet(instance=obra, prefix='visitas')
         obra_form.fields.pop('cliente')
 
     return render(request, 'obras/obra_actualizar.html', {
         'obra': obra,
         'obra_form': obra_form,
-        'cliente_form': cliente_form
+        'cliente_form': cliente_form, 
+        'formset': formset
     })
 
-def guardar_obra_con_fecha(form):
-    obra = form.save(commit=False)
 
-    fecha = form.cleaned_data.get('fecha_visita')
+def enumerar_visitas(obra):
+    visitas = list(obra.fechas_visita.all())
+    for i, v in enumerate(visitas, start=1):
+        v.numero = i
+    FechaVisita.objects.bulk_update(visitas, ['numero']) # Actualiza el número de todas las visitas de una.
 
-    if fecha:
-        ultima_fecha = FechaVisita.objects.order_by('-numero').first()
-        nuevo_numero = ultima_fecha.numero + 1 if ultima_fecha else 1
+def guardar_obra_con_visitas(obra_form, formset, cliente_form=None):
+    with transaction.atomic():
+        if cliente_form:
+            cliente_form.save()
 
-        fecha_visita = FechaVisita.objects.create(
-            numero=nuevo_numero,
-            fecha=fecha
-        )
-
-        obra.fecha_visita = fecha_visita
-    else:
-        obra.fecha_visita = None
-
-    obra.save()
-    form.save_m2m()
+        obra = obra_form.save()
+        formset.instance = obra
+        formset.save()
+        enumerar_visitas(obra)
 
     return obra
 

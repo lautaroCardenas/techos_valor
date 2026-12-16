@@ -19,10 +19,20 @@
   <div class="obras__search">
     <form method="get" action="" class="obras__form">
         <input type="text" class="obras__input" name="search" value="{{search_input}}" placeholder="Buscar obra...">
-        <button class="obras__btn">
-            <svg class="obras__btn__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
-            Buscar
-        </button>
+        
+        <div class="obras__filtros__fila">
+            <select name="estado" class="obras__input obras__dropdown">
+                <option value="" {% if filtro_estado == '' %}selected{% endif %}>Todas las obras</option>
+                <option value="curso" {% if filtro_estado == 'curso' %}selected{% endif %}>
+                    Obras en curso
+                </option>
+            </select>
+            <button class="obras__btn">
+                <svg class="obras__btn__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
+                <span class="obras__btn__text">Buscar</span>
+            </button>
+        </div>
+
     </form>
   </div>
   <div class="obras__search__result">
@@ -30,7 +40,7 @@
         {% if not obras %}
             <p class="obras__search__error">No se encontraron obras que cumplan con la búsqueda</p>
         {% else %}
-            <p class="obras__search__mensaje">Se encontraron {{obras.count}} obras que cumplen con la búsqueda</p>
+            <p class="obras__search__mensaje">Se encontraron {{obras|length}} obras que cumplen con la búsqueda</p>
         {% endif %}
     {% endif %}
     {% if messages %}
@@ -51,20 +61,29 @@
         <div class="obras__mostrar__panel">
             {% for o in obras %}
             <div class="obras__mostrar__link">
-                <div class="obras__mostrar__card">
+                <div class="obras__mostrar__card {% if o.finalizada %}obras__mostrar__card--finalizada{% endif %}">
                     <div class="obras__data">
                         <div class="obras__data__header">
-                            <a href="{% url 'obras:obra_detalle' o.pk %}">
-                                <h1 class="obras__data__title">
-                                    {{o.cliente.nombre}} {{o.cliente.apellido}}
-                                </h1>     
-                            </a>
-                            
+                            <div class="obras__data__titulo">
+                                <a href="{% url 'obras:obra_detalle' o.pk %}">
+                                    <h1 class="obras__data__title">
+                                        {{o.cliente.nombre}} {{o.cliente.apellido}}
+                                    </h1>     
+                                </a> 
+                                {% if o.finalizada %}
+                                    <span class="lozenge lozenge--finalizado">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
+                                        Finalizada
+                                    </span>
+                                {% endif %}
+                                
+                            </div>
+                        
                             <div class="obras__data__acciones">
                                 <a href="{% url 'obras:obra_actualizar' o.pk %}" class="obras__acciones__editar">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m16.475 5.408l2.117 2.117m-.756-3.982L12.109 9.27a2.1 2.1 0 0 0-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 1 0-2.621-2.621"/><path d="M19 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3"/></g></svg>
                                 </a>
-                                <button type="button" class="obras__acciones__borrar" data-obra="{{o.pk}}">
+                                <button type="button" class="obras__acciones__borrar" data-obra="{{o.pk}}" data-descripcion="la obra de {{o.cliente.nombre}} {{o.cliente.apellido}} ({{o.direccion}})" aria-label="Eliminar obra">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26" width="24" height="24"><path fill="#fff" d="M11.5-.031c-1.958 0-3.531 1.627-3.531 3.594V4H4c-.551 0-1 .449-1 1v1H2v2h2v15c0 1.645 1.355 3 3 3h12c1.645 0 3-1.355 3-3V8h2V6h-1V5c0-.551-.449-1-1-1h-3.969v-.438c0-1.966-1.573-3.593-3.531-3.593zm0 2.062h3c.804 0 1.469.656 1.469 1.531V4H10.03v-.438c0-.875.665-1.53 1.469-1.53zM6 8h5.125c.124.013.247.031.375.031h3c.128 0 .25-.018.375-.031H20v15c0 .563-.437 1-1 1H7c-.563 0-1-.437-1-1zm2 2v12h2V10zm4 0v12h2V10zm4 0v12h2V10z"/></svg>
                                 </button>
                             </div>
@@ -82,12 +101,21 @@
                                     {{o.cliente.telefono}}
                                 </p>
                             </div>
+                            {% if o.estado %}
                             <div class="obras__data__item">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="#6b7280" d="M6.725 21q-.75 0-1.3-.5t-.675-1.225L3.175 8.15q-.05-.45.238-.8T4.15 7H6V5q0-.825.588-1.413T8 3h8q.825 0 1.413.588T18 5v2h1.825q.45 0 .75.35t.25.8L19.25 19.275q-.125.725-.687 1.225t-1.313.5zM5.3 9l1.425 10h10.55L18.7 9zm5.65 5.175l-.725-.725q-.3-.275-.7-.275t-.7.3t-.3.7t.3.7l1.4 1.425q.3.3.713.3t.712-.3l3.525-3.55q.3-.3.3-.7t-.3-.7t-.7-.3t-.7.3zM8 7h8V5H8zm4 7"/></svg>
                                 <p class="obras__data__estado">
                                     {{o.estado.estado}}
                                 </p> 
                             </div>
+                            {% endif %}
+
+                            {% if o.finalizada %}
+                            <div class="obras__data__item">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#6554c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+                                <p class="obras__data__estado">Finalizada el {{ o.fecha_fin|date:"d/m/Y" }}</p>
+                            </div>
+                            {% endif %}
                         </div>
 
                     </div>
@@ -103,7 +131,7 @@
         <div class="modal__confirmacion__contenido">
             <h2>Eliminar obra</h2>
 
-            <p>¿Estás seguro de que deseas eliminar esta obra?</p>
+            <p id="confirmacion__texto">¿Estás seguro de que deseas eliminar esta obra?</p>
 
             <div class="modal__confirmacion__acciones">
                 <button type="button" id="cancelar__borrar">

@@ -1,9 +1,11 @@
+{% load envio_unico %}
 
 <section class="presupuestonuevo" id="presupuesto__panel">
     <h2 class="presupuestonuevo__title">Nuevo presupuesto</h1>
 
     <form method="post" action="{% url 'presupuestos:presupuesto_crear' %}" class="presupuestonuevo__form">
         {% csrf_token %}
+        {% token_envio %}
 
         <div class="presupuestonuevo__obra">
             <button type="button" id="modal__abrir__obra" class="presupuestonuevo__btn__obra">
@@ -16,10 +18,12 @@
         <p class="presupuestonuevo__input">
             {{form.metro_2.label_tag}}
             {{form.metro_2}}
+            {% for error in form.metro_2.errors %}<small class="error">{{ error }}</small>{% endfor %}
         </p>
         <p class="presupuestonuevo__input">
             {{form.precio_metro.label_tag}}
             {{form.precio_metro}}
+            {% for error in form.precio_metro.errors %}<small class="error">{{ error }}</small>{% endfor %}
         </p>
         <p class="presupuestonuevo__input">
             {{form.material.label_tag}}
@@ -43,9 +47,31 @@
             {{form.descripcion_impresa}}
         </p>
         <p class="presupuestonuevo__input presupuestonuevo__input__aceptado">
+            {{form.guardar_como_predeterminada.label_tag}}
+            {{form.guardar_como_predeterminada}}
+        </p>
+        <p class="presupuestonuevo__input presupuestonuevo__input__aceptado">
             {{form.aceptado.label_tag}}
             {{form.aceptado}} 
+            {% for error in form.aceptado.errors %}
+                <small class="error">{{ error }}</small>
+            {% endfor %}
         </p>
+        <p class="presupuestonuevo__input presupuestonuevo__input__aceptado">
+            {{form.utilizado.label_tag}}
+            {{form.utilizado}} 
+            {% for error in form.utilizado.errors %}
+                <small class="error">{{ error }}</small>
+            {% endfor %}
+        </p>
+        {% if form.non_field_errors %}
+            <div class="obra__form__errors" role="alert">
+                {% for error in form.non_field_errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
 
         <button type="submit" class="presupuestonuevo__btn">Guardar presupuesto</button>
     </form>

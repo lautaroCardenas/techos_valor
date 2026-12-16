@@ -1,10 +1,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from .models import Presupuesto
-from django.db.models import Q, Count
+from .models import Presupuesto, DescripcionPredeterminada
+from django.db.models import Q, Count, Prefetch
 from obras.models import Obra, ProximaAccion, EstadoObra
-from obras.forms import ObraForm, ClienteForm
+from obras.forms import ObraForm, ClienteForm, FechaVisitaFormSet
 from .forms import PresupuestoForm
+from django.http import HttpResponse, JsonResponse
+from django.utils.text import slugify
+from .pdf import generar_pdf_presupuesto
+from django.urls import reverse
+from servicios.envio_unico import envio_unico
 
 # Create your views here.
 EXTRA_TAG = 'presupuestos_messages'
@@ -13,7 +18,7 @@ def presupuestos_total(request):
     # presupuestos = Presupuesto.objects.all().order_by('fecha_actual')
     obras = Obra.objects.annotate(
         cant_presupuestos=Count('presupuesto', distinct=True)
-    ).order_by('id')
+    ).filter(cant_presupuestos__gt=0).order_by('id')
 
     search_input = request.GET.get('search', '').strip()
     if search_input:
@@ -21,6 +26,7 @@ def presupuestos_total(request):
             Q(cliente__nombre__icontains=search_input) |
             Q(cliente__apellido__icontains=search_input) |
             Q(direccion__icontains=search_input) |
+            Q(zona__localidad__icontains=search_input) |
             Q(presupuesto__material__material__icontains=search_input)
         )
 
@@ -42,33 +48,82 @@ def presupuestos_total(request):
             negocio=True
         )
 
-    obras = obras.distinct()
+    # Cada tarjeta muestra datos de la obra y de todos sus presupuestos. Sin esto el
+    # template hacía una consulta por cada cliente, zona, presupuesto, material, etc.
+    obras = obras.distinct().select_related(
+        'cliente', 'zona', 'estado', 'proxima_accion'
+    ).prefetch_related(
+        Prefetch(
+            'presupuesto_set',
+            queryset=Presupuesto.objects.select_related('material', 'superficie').order_by('fecha_actual'),
+            to_attr='presupuestos',
+        )
+    )
 
     proxima_acciones = ProximaAccion.objects.all().order_by('accion')
     estados_obra = EstadoObra.objects.all().order_by('estado')
     # form = PresupuestoForm()
-    datos_presupuesto = request.session.get(
-        "presupuesto_pendiente", {}
+    # datos_presupuesto = request.session.get(
+    #     "presupuesto_pendiente", {}
+    # )
+    datos_presupuesto = request.session.pop(
+        "presupuesto_pendiente", None
     )
-    datos_obra = request.session.get("obra_pendiente", {})
-    form = PresupuestoForm(initial=datos_presupuesto)
-    obra_form = ObraForm(initial=datos_obra)
-    cliente_form = ClienteForm()
+
+    if datos_presupuesto:
+        form = PresupuestoForm(datos_presupuesto)
+        form.is_valid()
+    else:
+        form = PresupuestoForm()
+    
+    datos_obra = request.session.pop("obra_pendiente", None)
+
+    if datos_obra:
+        obra_form = ObraForm(datos_obra)
+        obra_form.is_valid()
+        if "visitas-TOTAL_FORMS" in datos_obra:
+            formset = FechaVisitaFormSet(datos_obra, prefix="visitas")
+            formset.is_valid()
+        else:
+            formset=FechaVisitaFormSet(prefix="visitas")
+    else:
+        obra_form = ObraForm()
+        formset = FechaVisitaFormSet(prefix="visitas")
+    
+    datos_cliente = request.session.pop("cliente_pendiente", None)
+
+    if datos_cliente:
+        cliente_form = ClienteForm(datos_cliente)
+        cliente_form.is_valid()
+    else:
+        cliente_form = ClienteForm()
 
     abrir_modal_obra = request.session.pop("abrir_modal_obra", False)
+    abrir_modal_cliente = request.session.pop(
+        "abrir_modal_cliente", False
+    )
     abrir_modal_presupuesto = request.session.pop(
         "abrir_modal_presupuesto", False
     )
 
-    return render(request, 'presupuestos/presupuestos.html', {'obras': obras, 'search_input': search_input, 'search_filter': search_filter, 'proxima_acciones': proxima_acciones, 'estado_filter': estado_filter, 'estados_obra': estados_obra, 'negocio_filter': negocio_filter, 'form': form, 'obra_form': obra_form, 'cliente_form': cliente_form, 'abrir_modal_obra':abrir_modal_obra, 'abrir_modal_presupuesto': abrir_modal_presupuesto})
+    return render(request, 'presupuestos/presupuestos.html', {'obras': obras, 'search_input': search_input, 'search_filter': search_filter, 'proxima_acciones': proxima_acciones, 'estado_filter': estado_filter, 'estados_obra': estados_obra, 'negocio_filter': negocio_filter, 'form': form, 'obra_form': obra_form, 'formset':formset, 'cliente_form': cliente_form, 'abrir_modal_obra':abrir_modal_obra, 'abrir_modal_presupuesto': abrir_modal_presupuesto, 'abrir_modal_cliente': abrir_modal_cliente,})
 
 def presupuesto_detalle(request, pk):
     try:
-        pres = Presupuesto.objects.get(pk=pk)
+        pres = Presupuesto.objects.select_related(
+            'material', 'superficie', 'obra__cliente', 'obra__zona',
+            'obra__estado', 'obra__proxima_accion'
+        ).get(pk=pk)
         return render(request, 'presupuestos/presupuesto_detalle.html', {'presupuesto': pres})
     except:
         return render(request, 'not_found.html')
 
+# Con errores también redirige (deja el presupuesto pendiente para volver a mostrarlo).
+@envio_unico(
+    "Presupuesto cargado correctamente",
+    lambda request: reverse("presupuestos:presupuestos_total"),
+    exito_si=lambda request, response: "presupuesto_pendiente" not in request.session,
+)
 def presupuesto_crear(request):
     try:
         form = PresupuestoForm()
@@ -79,6 +134,11 @@ def presupuesto_crear(request):
             if form.is_valid():
                 form.save()
                 return redirect('presupuestos:presupuestos_total')
+            
+            request.session["presupuesto_pendiente"] = request.POST.dict()
+            request.session["abrir_modal_presupuesto"] = True
+
+            return redirect('presupuestos:presupuestos_total')
         else:
             form = PresupuestoForm()
         return render(request, 'presupuestos/presupuesto_crear.html', {'form': form, 'obra_form': obra_form})
@@ -140,3 +200,34 @@ def presupuesto_editar_form(request, pk):
         'pres': pres,
         'presupuesto_form': presupuesto_form
     })
+
+def presupuesto_pdf(request, pk):
+    pres = get_object_or_404(
+        Presupuesto.objects.select_related('material', 'superficie', 'obra__cliente', 'obra__zona'),
+        pk=pk,
+    )
+    pdf = generar_pdf_presupuesto(pres)
+    if pdf is None:
+        return HttpResponse('No se pudo generar el PDF del presupuesto.', status=500)
+
+    cliente = pres.obra.cliente
+    nombre = slugify(f'presupuesto P{pres.pk} {cliente.nombre} {cliente.apellido}')
+    response = HttpResponse(pdf, content_type='application/pdf')
+    # inline: se abre en una pestaña del navegador, desde donde se puede descargar o imprimir.
+    response['Content-Disposition'] = f'inline; filename="{nombre}.pdf"'
+    return response
+
+
+def descripcion_predeterminada(request):
+    """Texto predeterminado para un material y una superficie (lo usa el JS de los formularios).
+    Como todas las vistas, exige sesión iniciada por el LoginRequiredMiddleware."""
+    try:
+        material_id = int(request.GET.get('material', ''))
+        superficie_id = int(request.GET.get('superficie', ''))
+    except ValueError:
+        return JsonResponse({'texto': ''})
+
+    predeterminada = DescripcionPredeterminada.objects.filter(
+        material_id=material_id, superficie_id=superficie_id
+    ).first()
+    return JsonResponse({'texto': predeterminada.texto if predeterminada else ''})

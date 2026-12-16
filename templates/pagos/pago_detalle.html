@@ -52,15 +52,15 @@
                     </div>
                     <div class="pagodetalle__card">
                         <p class="pagodetalle__card__titulo">Metros cuadrados</p>
-                        <p class="pagodetalle__card__valor">{{presupuesto.metro_2|floatformat:2}} m²</p>
+                        <p class="pagodetalle__card__valor">{{presupuesto.metro_2|floatformat:"2g"}} m²</p>
                     </div>
                     <div class="pagodetalle__card">
                         <p class="pagodetalle__card__titulo">Precio por metro</p>
-                        <p class="pagodetalle__card__valor">${{presupuesto.precio_metro|floatformat:2}}</p>
+                        <p class="pagodetalle__card__valor">${{presupuesto.precio_metro|floatformat:"2g"}}</p>
                     </div>
                     <div class="pagodetalle__card">
                         <p class="pagodetalle__card__titulo">Recargo</p>
-                        <p class="pagodetalle__card__valor">{{presupuesto.recargo_porcentaje}}%</p>
+                        <p class="pagodetalle__card__valor">{{presupuesto.recargo_porcentaje|floatformat:"-2"}}%</p>
                     </div>
                 </div>
 
@@ -71,7 +71,7 @@
 
                 <div class="pagodetalle__monto">
                     <p class="pagodetalle__monto__titulo">Monto</p>
-                    <p class="pagodetalle__monto__valor">${{presupuesto.monto|floatformat:2}}</p>
+                    <p class="pagodetalle__monto__valor">${{presupuesto.monto|floatformat:"2g"}}</p>
                 </div>
             </div>
         {% endif %}
@@ -103,21 +103,21 @@
                         {% for p in pagos %}
                             <tr>
                                 <td data-label="N°">{{ p.numero }}</td>
-                                <td data-label="Monto" class="pagodetalle__tabla__num">${{ presupuesto.monto|floatformat:2 }}</td>
-                                <td data-label="Monto pagado" class="pagodetalle__tabla__num">${{ p.monto_pagado|floatformat:2 }}</td>
+                                <td data-label="Monto" class="pagodetalle__tabla__num">${{ presupuesto.monto|floatformat:"2g" }}</td>
+                                <td data-label="Monto pagado" class="pagodetalle__tabla__num">${{ p.monto_pagado|floatformat:"2g" }}</td>
                                 {% if obra.negocio %}
-                                    <td data-label="Comisión" class="pagodetalle__tabla__num">{{ p.comision_porcentaje }}%</td>
+                                    <td data-label="Comisión" class="pagodetalle__tabla__num">{{ p.comision_porcentaje|floatformat:"-2" }}%</td>
                                 {% endif %}
-                                <td data-label="Resto" class="pagodetalle__tabla__num">${{ p.resto|floatformat:2 }}</td>
+                                <td data-label="Resto" class="pagodetalle__tabla__num">${{ p.resto|floatformat:"2g" }}</td>
                                 {% if obra.negocio %}
-                                    <td data-label="Monto comisión" class="pagodetalle__tabla__num">${{ p.comision_monto|floatformat:2 }}</td>
+                                    <td data-label="Monto comisión" class="pagodetalle__tabla__num">${{ p.comision_monto|floatformat:"2g" }}</td>
                                 {% endif %}
                                 <td  class="pagodetalle__tabla__num">
                                     {% if forloop.last %}
                                         <form method="POST" action="{% url 'pagos:pago_borrar' p.pk %}">
                                             {% csrf_token %}
                                             <button type="submit" class="pagos__btn__delete">
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-dasharray="12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 12l7 7M12 12l-7 -7M12 12l-7 7M12 12l7 -7"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="12;0"/></path></svg>
+                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26" width="24" height="24"><path fill="#fff" d="M11.5-.031c-1.958 0-3.531 1.627-3.531 3.594V4H4c-.551 0-1 .449-1 1v1H2v2h2v15c0 1.645 1.355 3 3 3h12c1.645 0 3-1.355 3-3V8h2V6h-1V5c0-.551-.449-1-1-1h-3.969v-.438c0-1.966-1.573-3.593-3.531-3.593zm0 2.062h3c.804 0 1.469.656 1.469 1.531V4H10.03v-.438c0-.875.665-1.53 1.469-1.53zM6 8h5.125c.124.013.247.031.375.031h3c.128 0 .25-.018.375-.031H20v15c0 .563-.437 1-1 1H7c-.563 0-1-.437-1-1zm2 2v12h2V10zm4 0v12h2V10zm4 0v12h2V10z"/></svg>
                                             </button>  
                                         </form>
                                     {% endif %}
@@ -156,7 +156,8 @@
                     id="pago-modal-cerrar"
                     class="pago-modal__cerrar"
                 >
-                    Cerrar
+                    <svg class="cerrar__pago__btn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-dasharray="12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 12l7 7M12 12l-7 -7M12 12l-7 7M12 12l7 -7"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="12;0"/></path></svg>
+        
                 </button>
 
                 {% include 'pagos/pago_crear.html' %}

@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from psycopg_pool import ConnectionPool
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -33,6 +34,16 @@ DEBUG = os.getenv('DEBUG', 'False').strip().lower() in {'true', '1', 'yes', 'on'
 
 ALLOWED_HOSTS = [h for h in os.getenv('ALLOWED_HOSTS', '').split(',') if h]
 
+# Formularios enviados desde estos orígenes (ej: https://midominio.com). Hace falta
+# en producción con HTTPS; si no, el login y todos los formularios dan error 403.
+CSRF_TRUSTED_ORIGINS = [o for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o]
+
+# Render pasa el dominio del servicio (xxx.onrender.com) en esta variable.
+RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
 
 # Application definition
 
@@ -49,12 +60,15 @@ INSTALLED_APPS = [
     'login',
     'ajustes',
     'agenda'
+    'servicios',
 ]
 
 AUTH_USER_MODEL = 'login.Usuario'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Sirve los archivos de static/ en producción (con DEBUG apagado Django no lo hace).
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -97,6 +111,9 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = 'same-origin'
     X_FRAME_OPTIONS = 'DENY'
+    # Render atiende el HTTPS y le pasa el pedido a Django por HTTP, avisando en este
+    # encabezado. Sin esto, SECURE_SSL_REDIRECT redirige en bucle.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 ROOT_URLCONF = 'config.urls'
 
@@ -129,8 +146,24 @@ DATABASES = {
         'PASSWORD': os.environ['DB_PASSWORD'],
         'HOST': os.getenv('DB_HOST', 'localhost'),
         'PORT': os.getenv('DB_PORT', '5432'),
-        # Neon exige conexión cifrada: DB_SSLMODE=require. En local alcanza con prefer.
-        'OPTIONS': {'sslmode': os.getenv('DB_SSLMODE', 'prefer')},
+        # Los cursores del lado del servidor (que usan los <select> de los formularios)
+        # cuestan dos idas y vueltas a Neon por consulta; con pocos datos no hacen falta.
+        'DISABLE_SERVER_SIDE_CURSORS': True,
+        'OPTIONS': {
+            # Neon exige conexión cifrada: DB_SSLMODE=require. En local alcanza con prefer.
+            'sslmode': os.getenv('DB_SSLMODE', 'prefer'),
+            # Pool de conexiones: abrir una conexión con Neon tarda ~1 s, así que se
+            # reutilizan entre requests en vez de abrir una nueva cada vez.
+            'pool': {
+                'min_size': 1,
+                'max_size': 4,
+                # Neon suspende la base tras ~5 min sin uso y corta las conexiones:
+                # se descartan las que llevan 4 min ociosas y se verifica cada una
+                # antes de usarla, así nunca se entrega una conexión muerta.
+                'max_idle': 240,
+                'check': ConnectionPool.check_connection,
+            },
+        },
     }
 }
 
@@ -171,6 +204,33 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+# collectstatic junta acá los archivos para producción (no se sube a git).
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        # Los sirve WhiteNoise, comprimidos.
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
+
+
+# Logs: los errores se ven en la consola (en Render, en la pestaña Logs).
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING',
+    },
+}
 
 
 # Email

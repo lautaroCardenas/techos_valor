@@ -12,14 +12,22 @@
 }
 
 .ajustes__title {
-  /* font-size: 3rem; */
   font-weight: 700;
 }
 
 .ajustes__subtitle {
   margin-top: var(--space-2);
-  /* font-size: 1.5rem; */
   color: var(--text-muted);
+}
+
+.ajustes__mensaje,
+.ajustes__mensaje .ajustes_messages .success {
+  padding: var(--space-2);
+  margin: var(--space-3) 0;
+  font-size: 1rem;
+  color: var(--success-color);
+  background-color: #97fbae6d;
+  border-radius: 1rem;
 }
 
 .ajustes__panel {
@@ -143,14 +151,127 @@
   background-color: var(--primary-dark);
 }
 
+/* Encabezado con un botón a la derecha (Ajustes y PDF del presupuesto). */
+.ajustes__header--acciones {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+a.ajustes__btn {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ajustes__btn--secundario {
+  color: var(--primary-color);
+  background-color: var(--surface-color);
+  border: 1px solid var(--primary-color);
+}
+
+.ajustes__btn--secundario:hover {
+  color: var(--bg-color);
+}
+
+.ajustes__volver {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.ajustes__volver:hover {
+  color: var(--primary-color);
+}
+
+/* Configuración del PDF */
+.ajustes__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-color);
+  border-radius: var(--radius-md);
+}
+
+.ajustes__logo img {
+  max-width: 160px;
+  max-height: 70px;
+  object-fit: contain;
+}
+
+.ajustes__campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ajustes__campo label {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.ajustes__campo input[type="text"],
+.ajustes__campo textarea {
+  width: 100%;
+  padding: var(--space-2);
+  font-family: inherit;
+  font-size: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.ajustes__campo textarea {
+  resize: vertical;
+}
+
+.ajustes__campo--check label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.ajustes__campo--check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--primary-color);
+}
+
+.ajustes__campo__error {
+  color: var(--danger-color);
+}
+
+.ajustes__pdf__guardar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
 @media (max-width: 768px) {
   .ajustes {
-    padding: var(--space-3);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2);
+    overflow: hidden;
   }
   .ajustes__panel {
     grid-template-columns: 1fr;
   }
   .ajustes__btn {
     align-self: stretch;
+  }
+
+  .ajustes__header {
+    margin-top: var(--space-3);
+  }
+
+  .ajustes__title {
+    font-size: 1.75rem;
+    text-align: start;
   }
 }

@@ -9,13 +9,16 @@
 
 {% block content %}
 <section class="ajustes">
-  <div class="ajustes__header">
-    <h1 class="ajustes__title">
-        Ajustes
-    </h1>
-    <p class="ajustes__subtitle">
-        Seccion para modificar los datos estándares.
-    </p>
+  <div class="ajustes__header ajustes__header--acciones">
+    <div>
+      <h1 class="ajustes__title">
+          Ajustes
+      </h1>
+      <p class="ajustes__subtitle">
+          Sección para modificar los datos estándares.
+      </p>
+    </div>
+    <a href="{% url 'ajustes:ajustes_pdf' %}" class="ajustes__btn">PDF del presupuesto</a>
   </div>
 
   <div class="ajustes__mensajes">
@@ -66,7 +69,7 @@
     </div>
     <div class="ajustes__item">
         <h3 class="ajustes__item__titulo">
-            Proxima acción
+            Próxima acción
         </h3>
         {% if acciones_cargadas %}
         <div class="ajustes__lista">
@@ -92,7 +95,7 @@
             {% csrf_token %}
             {{ accion_form.as_p }}
             <input type="hidden" name="form_type" value="accion">
-            <button type="submit" class="ajustes__btn">Guardar accion</button>
+            <button type="submit" class="ajustes__btn">Guardar acción</button>
         </form>
     </div>
 
