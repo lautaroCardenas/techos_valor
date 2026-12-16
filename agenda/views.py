@@ -54,19 +54,29 @@ def evento_editar(request, pk):
         form = EventoForm(request.POST, instance=evento)
 
         if form.is_valid():
-            form.save()
-            return JsonResponse({"ok": True})
+            if evento.es_automatico and {"fecha", "obra"} & set(form.changed_data):
+                form.add_error(None, "La fecha y la obra se cambian desde la obra.")
+            else:
+                form.save()
+                return JsonResponse({"ok": True})
         return _errores(form)
 
 def evento_borrar(request, pk):
     if request.method == 'POST':
         evento = get_object_or_404(Evento, pk=pk)
+        if evento.es_automatico:
+            return JsonResponse({"ok": False, "errors": {"__all__": [
+                {"message": "Este evento se gestiona desde la obra."}]}}, status=400)
         evento.delete()
         return JsonResponse({"ok": True})
 
 def evento_mover(request, pk):
     if request.method == 'POST':
         evento = get_object_or_404(Evento, pk=pk)
+        if evento.es_automatico:
+            return JsonResponse(
+                {"ok": False, "error": "Cambiá la fecha desde la obra."}, status=400)
+        
         nueva = parse_datetime(request.POST.get("fecha", ""))
         if nueva is None:
             return JsonResponse({"ok": False, "error": "Fecha inválida."}, status=400)
