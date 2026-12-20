@@ -12,11 +12,12 @@ class Zona(models.Model):
 
 class Cliente(models.Model):
     nombre = models.CharField(max_length=50, validators=[solo_letras])
-    apellido = models.CharField(max_length=50, validators=[solo_letras])
-    telefono = models.CharField(max_length=20)
+    apellido = models.CharField(max_length=50, blank=True, validators=[solo_letras])
+    telefono = models.CharField("teléfono", max_length=20, blank=True)
 
     def __str__(self):
-        return f"{self.nombre} {self.apellido} - {self.telefono}"
+        nombre = f"{self.nombre} {self.apellido}".strip()
+        return f"{nombre} - {self.telefono}" if self.telefono else nombre
 
 
 class EstadoObra(models.Model):

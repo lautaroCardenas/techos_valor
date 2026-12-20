@@ -59,3 +59,40 @@ class ClienteFormTests(TestCase):
 
     def test_nombre_con_numeros_es_invalido(self):
         self.assertFalse(self.form(nombre="Ana2").is_valid())
+
+    def test_apellido_y_telefono_son_opcionales(self):
+        form = self.form(apellido="", telefono="")
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_nombres_con_abreviaturas(self):
+        form = self.form(nombre="Arq. Laura", apellido="Ridel S.A.")
+        self.assertTrue(form.is_valid(), form.errors)
+
+
+class ListadosPaginadosTests(TestCase):
+    def setUp(self):
+        from login.models import Usuario
+        from presupuestos.models import Material, Presupuesto, Superficie
+        self.client.force_login(Usuario.objects.create_superuser("admin", "admin@test.com", "x"))
+        zona = Zona.objects.create(localidad="Centro")
+        material = Material.objects.create(material="Aluminio")
+        superficie = Superficie.objects.create(superficie="Losa")
+        for i in range(30):
+            cliente = Cliente.objects.create(nombre=f"Cliente", apellido="Paz", telefono=f"2215{i:06d}")
+            obra = Obra.objects.create(direccion=f"Calle {i}", zona=zona, cliente=cliente)
+            Presupuesto.objects.create(obra=obra, metro_2=10, precio_metro=100, material=material,
+                                       superficie=superficie, aceptado=True)
+
+    def test_obras_de_a_24_y_la_segunda_pagina_tiene_el_resto(self):
+        primera = self.client.get("/obras/")
+        segunda = self.client.get("/obras/?pagina=2")
+        self.assertEqual(len(primera.context["obras"]), 24)
+        self.assertEqual(len(segunda.context["obras"]), 6)
+        self.assertContains(primera, "Página 1 de 2")
+
+    def test_la_pagina_conserva_los_filtros(self):
+        respuesta = self.client.get("/presupuestos/?search=Paz")
+        self.assertContains(respuesta, "?search=Paz&amp;pagina=2")
+
+    def test_pagina_invalida_muestra_la_primera(self):
+        self.assertEqual(self.client.get("/pagos/?pagina=abc").context["presupuestos"].number, 1)

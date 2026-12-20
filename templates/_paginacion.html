@@ -1,0 +1,25 @@
+{% comment %}
+Navegación entre páginas de un listado. Recibe `pagina` (un Page de Django) y conserva
+los filtros de la URL ({% querystring %} solo cambia el número de página).
+{% endcomment %}
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if pagina.has_previous %}
+    <a class="paginacion__btn" href="{% querystring pagina=pagina.previous_page_number %}" rel="prev">
+      <span aria-hidden="true">‹</span> Anterior
+    </a>
+  {% else %}
+    <span class="paginacion__btn paginacion__btn--off" aria-hidden="true"><span>‹</span> Anterior</span>
+  {% endif %}
+
+  <span class="paginacion__estado">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+
+  {% if pagina.has_next %}
+    <a class="paginacion__btn" href="{% querystring pagina=pagina.next_page_number %}" rel="next">
+      Siguiente <span aria-hidden="true">›</span>
+    </a>
+  {% else %}
+    <span class="paginacion__btn paginacion__btn--off" aria-hidden="true">Siguiente <span>›</span></span>
+  {% endif %}
+</nav>
+{% endif %}

@@ -23,3 +23,8 @@ staticfiles/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Planillas con datos reales de clientes (no se suben)
+*.xlsx
+*.xls
+*.csv

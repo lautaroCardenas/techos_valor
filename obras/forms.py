@@ -22,6 +22,13 @@ class ObraForm(OpcionVaciaMixin, forms.ModelForm):
             'fecha_fin': 'Fecha de fin',
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'cliente' in self.fields:
+            # Los clientes más nuevos primero, con un buscador arriba porque son cientos.
+            self.fields['cliente'].queryset = Cliente.objects.order_by('-id')
+            self.fields['cliente'].widget.attrs['data-buscador'] = 'Buscar cliente por nombre o teléfono...'
+
     def clean(self):
         cleaned_data = super().clean()
 
@@ -36,9 +43,14 @@ class ObraForm(OpcionVaciaMixin, forms.ModelForm):
 
         return cleaned_data
 
+# Una palabra son letras, y puede terminar en punto o tener abreviaturas pegadas
+# ("Arq.", "S.A.", "Juan F.").
+_PALABRA = r"(?:[^\W\d_]+\.?)+"
+
+
 def _es_nombre_valido(texto):
-    """Letras separadas por espacios o guiones ("María José", "Pérez-Gómez")."""
-    return bool(re.fullmatch(r"[^\W\d_]+(?:[ -][^\W\d_]+)*", texto))
+    """Palabras separadas por espacios o guiones ("María José", "Pérez-Gómez", "Arq. Laura")."""
+    return bool(re.fullmatch(rf"{_PALABRA}(?:[ -]{_PALABRA})*", texto))
 
 
 class ClienteForm(forms.ModelForm):
@@ -51,7 +63,7 @@ class ClienteForm(forms.ModelForm):
 
         if not _es_nombre_valido(nombre):
             raise forms.ValidationError(
-                "El nombre solo puede contener letras, espacios o guiones."
+                "El nombre solo puede contener letras, espacios, guiones o puntos."
             )
 
         return nombre
@@ -59,9 +71,10 @@ class ClienteForm(forms.ModelForm):
     def clean_apellido(self):
         apellido = colapsar_espacios(self.cleaned_data['apellido'])
 
-        if not _es_nombre_valido(apellido):
+        # El apellido es opcional: hay clientes que se registran solo con un nombre.
+        if apellido and not _es_nombre_valido(apellido):
             raise forms.ValidationError(
-                "El apellido solo puede contener letras, espacios o guiones."
+                "El apellido solo puede contener letras, espacios, guiones o puntos."
             )
 
         return apellido
@@ -70,6 +83,10 @@ class ClienteForm(forms.ModelForm):
         # Se aceptan espacios, guiones, paréntesis y "+" al escribirlo ("351 555-1234"),
         # pero se guardan solo los números.
         telefono = re.sub(r"[\s\-()+]", "", self.cleaned_data['telefono'])
+
+        # El teléfono es opcional, pero si se escribe tiene que ser válido.
+        if not telefono:
+            return telefono
 
         if not telefono.isdigit():
             raise forms.ValidationError(
