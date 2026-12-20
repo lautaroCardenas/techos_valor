@@ -164,6 +164,13 @@ DATABASES = {
             },
         },
     }
+} if os.getenv('DB_LOCAL', '').strip().lower() != 'sqlite' else {
+    # DB_LOCAL=sqlite en el .env: base en un archivo de esta compu (local.sqlite3), para
+    # probar sin tocar la base de desarrollo compartida. En Render no se usa.
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'local.sqlite3',
+    }
 }
 
 
