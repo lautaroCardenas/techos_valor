@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'pagos',
     'login',
     'ajustes',
+    'agenda',
     'servicios',
 ]
 

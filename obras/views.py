@@ -8,6 +8,7 @@ from django.urls import reverse
 from servicios.envio_unico import envio_unico
 from django.db import transaction
 from django.utils import timezone
+from agenda.sincronizacion import sincronizar_eventos_obra, borrar_eventos_automaticos
 from servicios.paginacion import paginar
 
 # Create your views here.
@@ -250,6 +251,7 @@ def guardar_obra_con_visitas(obra_form, formset, cliente_form=None):
         formset.instance = obra
         formset.save()
         enumerar_visitas(obra)
+        sincronizar_eventos_obra(obra)
 
     return obra
 
@@ -260,7 +262,9 @@ def obra_borrar(request, pk):
         if obra.presupuesto_set.exists():
             messages.error(request, 'No se puede eliminar esta obra porque tiene presupuestos asociados', extra_tags=EXTRA_TAGS)
         else:
-            obra.delete()
+            with transaction.atomic():
+                borrar_eventos_automaticos(obra)
+                obra.delete()
             messages.success(request, 'Obra borrada exitosamente', extra_tags=EXTRA_TAGS)
 
     return redirect('obras:obras_total')    
