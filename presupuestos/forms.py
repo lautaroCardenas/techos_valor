@@ -77,4 +77,9 @@ class PresupuestoForm(OpcionVaciaMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         # El texto de cada opción (Obra.__str__) usa cliente, zona y estado:
         # se traen en la misma consulta para no hacer una por obra.
-        self.fields['obra'].queryset = Obra.objects.select_related('cliente', 'zona', 'estado')
+        # Las obras más nuevas primero (suele ser la que se acaba de cargar), con un
+        # buscador arriba porque son cientos (static/js/buscador-select.js).
+        self.fields['obra'].queryset = Obra.objects.select_related(
+            'cliente', 'zona', 'estado'
+        ).order_by('-fecha_contacto', '-id')
+        self.fields['obra'].widget.attrs['data-buscador'] = 'Buscar obra por cliente, dirección o zona...'

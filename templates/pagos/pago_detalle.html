@@ -66,7 +66,7 @@
 
                 <div class="pagodetalle__observacion">
                     <p class="pagodetalle__obra__subtitulo">Observación</p>
-                    <p class="pagodetalle__observacion__texto">{{presupuesto.observacion}}</p>
+                    <p class="pagodetalle__observacion__texto">{{presupuesto.observacion|linebreaksbr}}</p>
                 </div>
 
                 <div class="pagodetalle__monto">
@@ -87,6 +87,7 @@
                     <thead>
                         <tr>
                             <th scope="col">N°</th>
+                            <th scope="col">Fecha</th>
                             <th scope="col" class="pagodetalle__tabla__num">Monto</th>
                             <th scope="col" class="pagodetalle__tabla__num">Monto pagado</th>
                             {% if obra.negocio %}
@@ -103,6 +104,7 @@
                         {% for p in pagos %}
                             <tr>
                                 <td data-label="N°">{{ p.numero }}</td>
+                                <td data-label="Fecha">{{ p.fecha|date:"d/m/Y" }}</td>
                                 <td data-label="Monto" class="pagodetalle__tabla__num">${{ presupuesto.monto|floatformat:"2g" }}</td>
                                 <td data-label="Monto pagado" class="pagodetalle__tabla__num">${{ p.monto_pagado|floatformat:"2g" }}</td>
                                 {% if obra.negocio %}

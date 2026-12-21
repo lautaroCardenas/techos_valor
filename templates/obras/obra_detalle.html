@@ -67,7 +67,7 @@
                             Próxima acción
                         </p>
                         <p class="obradetalle__data__valor">
-                            {{obra.proxima_accion}}
+                            {{obra.proxima_accion|default:"Ninguna"}}
                         </p>
                     </div>
                     <div class="obradetalle__data__item">
@@ -84,11 +84,11 @@
                             <p class="obradetalle__data__titulo">
                                 Fecha de inicio
                             </p>
-                            <p>{{obra.fecha_inicio}}</p>
+                            <p>{{obra.fecha_inicio|default:"Sin fecha"}}</p>
                         </div>
                         <div class="obra__fecha__fin">
                             <p class="obradetalle__data__titulo">Fecha de finalización</p>
-                            {{obra.fecha_fin}}
+                            {{obra.fecha_fin|default:"Sin fecha"}}
                         </div>
                     </div>
 
@@ -109,7 +109,7 @@
                             Observación
                         </p>
                         <p class="obradetalle__data__valor">
-                            {{obra.observacion}}
+                            {{obra.observacion|default:"Sin observaciones"|linebreaksbr}}
                         </p>
                     </div>
                 </div>

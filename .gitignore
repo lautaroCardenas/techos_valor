@@ -10,6 +10,7 @@ __pycache__/
 # Base de datos local
 db.sqlite3
 db.sqlite3-journal
+local.sqlite3
 
 # Archivos subidos y estáticos recolectados
 media/
@@ -23,3 +24,8 @@ staticfiles/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Planillas con datos reales de clientes (no se suben)
+*.xlsx
+*.xls
+*.csv

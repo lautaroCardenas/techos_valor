@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from .models import Presupuesto, DescripcionPredeterminada
-from django.db.models import Q, Count, Prefetch
+from django.db.models import Q, Count, Max, Prefetch
 from obras.models import Obra, ProximaAccion, EstadoObra
 from obras.forms import ObraForm, ClienteForm, FechaVisitaFormSet
 from .forms import PresupuestoForm
@@ -10,15 +10,18 @@ from django.utils.text import slugify
 from .pdf import generar_pdf_presupuesto
 from django.urls import reverse
 from servicios.envio_unico import envio_unico
+from servicios.paginacion import paginar
 
 # Create your views here.
 EXTRA_TAG = 'presupuestos_messages'
 
 def presupuestos_total(request):
     # presupuestos = Presupuesto.objects.all().order_by('fecha_actual')
+    # Primero las obras con el presupuesto más reciente.
     obras = Obra.objects.annotate(
-        cant_presupuestos=Count('presupuesto', distinct=True)
-    ).filter(cant_presupuestos__gt=0).order_by('id')
+        cant_presupuestos=Count('presupuesto', distinct=True),
+        ultimo_presupuesto=Max('presupuesto__fecha_actual'),
+    ).filter(cant_presupuestos__gt=0).order_by('-ultimo_presupuesto', '-id')
 
     search_input = request.GET.get('search', '').strip()
     if search_input:
@@ -59,6 +62,8 @@ def presupuestos_total(request):
             to_attr='presupuestos',
         )
     )
+
+    obras = paginar(request, obras)
 
     proxima_acciones = ProximaAccion.objects.all().order_by('accion')
     estados_obra = EstadoObra.objects.all().order_by('estado')

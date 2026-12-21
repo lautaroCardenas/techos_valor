@@ -121,3 +121,24 @@ class EnvioUnicoTests(TestCase):
         codigo = token()
         self.client.post(reverse('obras:cliente_crear'), self.datos_cliente(token_envio=codigo))
         self.assertTrue(EnvioFormulario.objects.filter(token=codigo).exists())
+
+
+class SepararNombreTests(TestCase):
+    """Nombres de la planilla anterior ("Apellido Nombre" en una sola columna)."""
+
+    def test_apellido_y_nombre(self):
+        from servicios.management.commands.importar_planillas import separar_nombre
+        self.assertEqual(separar_nombre("Garmendia Juan Ramón"), ("Juan Ramón", "Garmendia", ""))
+
+    def test_una_sola_palabra_queda_como_nombre(self):
+        from servicios.management.commands.importar_planillas import separar_nombre
+        self.assertEqual(separar_nombre("Gabriela"), ("Gabriela", "", ""))
+
+    def test_titulo_y_aclaracion(self):
+        from servicios.management.commands.importar_planillas import separar_nombre
+        self.assertEqual(separar_nombre("Arq Catanzaro Sergio (su edificio)"),
+                         ("Arq. Sergio", "Catanzaro", "su edificio"))
+
+    def test_numeros_van_a_la_aclaracion(self):
+        from servicios.management.commands.importar_planillas import separar_nombre
+        self.assertEqual(separar_nombre("Consorcio 56 n°720"), ("Consorcio", "", "56 n°720"))

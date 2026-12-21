@@ -48,6 +48,7 @@
 
   <div class="pagos__panel">
     {% if presupuestos %}
+      <p class="listado__total">{{ presupuestos.paginator.count }} presupuesto{{ presupuestos.paginator.count|pluralize }} aceptado{{ presupuestos.paginator.count|pluralize }}</p>
       {% for p in presupuestos %}
         <a href="{% url 'pagos:pago_detalle' p.obra.pk p.pk %}" class="pagos__obra__link">
           <div class="pagos__obra {% if p.resto_actual == 0 %}pago__completado{%endif%}">
@@ -98,6 +99,7 @@
       <p class="pagos__no">No hay obras cargadas aún</p>
     {% endif %}
   </div>
+  {% include '_paginacion.html' with pagina=presupuestos %}
 </section>
 {% endblock %}
 {% block extra_js %}

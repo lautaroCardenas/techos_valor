@@ -40,7 +40,7 @@
         {% if not obras %}
             <p class="obras__search__error">No se encontraron obras que cumplan con la búsqueda</p>
         {% else %}
-            <p class="obras__search__mensaje">Se encontraron {{obras|length}} obras que cumplen con la búsqueda</p>
+            <p class="obras__search__mensaje">Se encontraron {{ obras.paginator.count }} obra{{ obras.paginator.count|pluralize }} que cumple{{ obras.paginator.count|pluralize:"n" }} con la búsqueda</p>
         {% endif %}
     {% endif %}
     {% if messages %}
@@ -58,6 +58,7 @@
 
   <div class="obras__mostrar">
     {% if obras %}
+        {% if not search_input %}<p class="listado__total">{{ obras.paginator.count }} obra{{ obras.paginator.count|pluralize }}</p>{% endif %}
         <div class="obras__mostrar__panel">
             {% for o in obras %}
             <div class="obras__mostrar__link">
@@ -125,6 +126,7 @@
 
             {% endfor %}
         </div>
+        {% include '_paginacion.html' with pagina=obras %}
     {% endif %}
   </div>
   <div class="modal__confirmacion" id="modal__confirmacion" hidden>
