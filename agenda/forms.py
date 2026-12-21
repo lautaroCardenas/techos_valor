@@ -6,7 +6,7 @@ from .models import Evento
 class EventoForm(forms.ModelForm):
     class Meta:
         model = Evento
-        fields = ["titulo", "fecha", "tipo", "estado", "descripcion", "obra"]
+        fields = ["titulo", "fecha", "descripcion", "obra"]
         widgets = {
             "fecha": forms.DateTimeInput(
                 attrs={"type": "datetime-local"},
