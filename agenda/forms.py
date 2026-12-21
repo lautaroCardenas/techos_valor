@@ -14,6 +14,12 @@ class EventoForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        obra = self.fields["obra"]
+        obra.queryset = obra.queryset.select_related("cliente", "zona", "estado")
+
+
     def clean_fecha(self):
         fecha = self.cleaned_data["fecha"]
         # Solo exigir fecha futura si es nuevo o si se cambió la fecha.
