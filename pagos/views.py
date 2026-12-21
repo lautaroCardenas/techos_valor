@@ -3,11 +3,12 @@ from .models import Pagos
 from .forms import PagosForm
 from obras.models import Obra
 from presupuestos.models import Presupuesto
-from django.db.models import Q, Sum, F, Value, DecimalField
+from django.db.models import Q, Sum, F, Value, DecimalField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from servicios.envio_unico import envio_unico
 from django.utils import timezone
+from servicios.paginacion import paginar
 
 # Create your views here.
 def pagos_total(request):
@@ -23,7 +24,7 @@ def pagos_total(request):
     negocio_filter = request.GET.get('negocio', '').strip()
     estado_obra_filter = request.GET.get('estado', '').strip()
 
-    presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona', 'material', 'superficie').order_by('-fecha_actual')
+    presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona', 'material', 'superficie').order_by('-fecha_actual', '-id')
 
     if (search_input):
         presupuestos = presupuestos.filter(
@@ -46,12 +47,16 @@ def pagos_total(request):
     #     aceptado=True
     # ).select_related('obra__cliente').order_by('obra')
 
-    for p in presupuestos:
-        ultimo_pago = Pagos.objects.filter(
-            presupuesto=p
-        ).last()
+    # Lo que falta pagar es el resto del último pago (o el monto, si no hay pagos). Se
+    # calcula en la misma consulta en vez de buscar el último pago de cada presupuesto.
+    ultimo_resto = Pagos.objects.filter(
+        presupuesto=OuterRef('pk')
+    ).order_by('-numero').values('resto')[:1]
+    presupuestos = presupuestos.annotate(
+        resto_actual=Coalesce(Subquery(ultimo_resto), F('monto'), output_field=DecimalField())
+    )
 
-        p.resto_actual = ultimo_pago.resto if ultimo_pago else p.monto
+    presupuestos = paginar(request, presupuestos)
 
     return render(request, 'pagos/pagos.html', {'pagos': pagos, 'presupuestos': presupuestos, 'search_input': search_input, 'negocio_filter': negocio_filter, 'estado_obra_filter': estado_obra_filter})
 

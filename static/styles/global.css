@@ -574,3 +574,84 @@ textarea:focus {
     animation-duration: 0.01s;
   }
 }
+
+/* Navegación entre páginas de los listados (templates/_paginacion.html) */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.paginacion__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background-color: var(--surface-color);
+  color: var(--primary-color);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.paginacion__btn:hover {
+  background-color: var(--primary-color-rgb);
+  border-color: var(--primary-color);
+}
+
+.paginacion__btn--off {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.paginacion__btn--off:hover {
+  background-color: var(--surface-color);
+  border-color: var(--border-color);
+}
+
+.paginacion__estado {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.listado__total {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .paginacion {
+    gap: var(--space-2);
+  }
+
+  .paginacion__btn {
+    padding: var(--space-2);
+  }
+}
+
+/* Buscador arriba de los desplegables largos (static/js/buscador-select.js) */
+.buscador-select {
+  display: block;
+  /* En los formularios que ponen los campos en grilla ocupa toda la fila. */
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background-color: var(--surface-color);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.buscador-select:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 1px;
+}

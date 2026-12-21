@@ -1,98 +1,121 @@
-const botones = document.querySelectorAll(
-  ".presupuesto__btn, .obradetalle__presupuesto__btn",
-);
+// Ventana con el detalle de un presupuesto (listado de presupuestos y detalle de obra).
+//
+// Los eventos se escuchan en el documento y no en cada botón: así también funcionan
+// en los detalles que se traen del servidor recién cuando se abren.
 
-function abrirModal(modalId) {
-  const modal = document.getElementById(modalId);
+const cargando = new Set();
+
+async function abrirModal(modalId, detalleUrl) {
+  let modal = document.getElementById(modalId);
+
+  // En el listado de presupuestos el detalle no viene en la página: se pide la
+  // primera vez que se abre y queda guardado para las siguientes.
+  if (!modal && detalleUrl) {
+    if (cargando.has(modalId)) return;
+    cargando.add(modalId);
+    try {
+      const response = await fetch(detalleUrl, {
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      });
+      if (!response.ok) throw new Error("No se pudo cargar el presupuesto");
+
+      const plantilla = document.createElement("template");
+      plantilla.innerHTML = (await response.text()).trim();
+      const nuevo = plantilla.content.querySelector(`#${modalId}`);
+      if (!nuevo) throw new Error("No se pudo cargar el presupuesto");
+
+      document.body.appendChild(nuevo);
+      modal = nuevo;
+    } catch (error) {
+      alert("No se pudo abrir el presupuesto. Revisá la conexión e intentá de nuevo.");
+      return;
+    } finally {
+      cargando.delete(modalId);
+    }
+  }
+
   if (modal) modal.hidden = false;
 }
 
-botones.forEach((boton) => {
-  boton.addEventListener("click", () => {
-    abrirModal(boton.dataset.modal);
+function cerrarModales() {
+  document.querySelectorAll(".presupuesto__modal").forEach((modal) => {
+    modal.hidden = true;
   });
-});
+}
 
-const tarjetas = document.querySelectorAll(
-  ".presupuestos__mostrar__link[data-modal]",
-);
+document.addEventListener("click", (event) => {
+  // Abrir: los botones "Presupuesto N" y la tarjeta de la obra.
+  const boton = event.target.closest(
+    ".presupuesto__btn[data-modal], .obradetalle__presupuesto__btn[data-modal]",
+  );
+  if (boton) {
+    abrirModal(boton.dataset.modal, boton.dataset.detalleUrl);
+    return;
+  }
 
-tarjetas.forEach((tarjeta) => {
-  tarjeta.addEventListener("click", (event) => {
-    if (event.target.closest("button, a")) return;
-    abrirModal(tarjeta.dataset.modal);
-  });
+  const tarjeta = event.target.closest(".presupuestos__mostrar__link[data-modal]");
+  if (tarjeta && !event.target.closest("button, a")) {
+    abrirModal(tarjeta.dataset.modal, tarjeta.dataset.detalleUrl);
+    return;
+  }
 
-  tarjeta.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      abrirModal(tarjeta.dataset.modal);
-    }
-  });
-});
+  // Cerrar: con la cruz o tocando fuera de la ventana.
+  if (event.target.closest(".presupuesto__modal__cerrar")) {
+    const modal = event.target.closest(".presupuesto__modal");
+    if (modal) modal.hidden = true;
+    return;
+  }
 
-const botonesCerrar = document.querySelectorAll(".presupuesto__modal__cerrar");
-
-botonesCerrar.forEach((boton) => {
-  boton.addEventListener("click", () => {
-    const modal = boton.closest(".presupuesto__modal");
-
-    if (modal) {
-      modal.hidden = true;
-    }
-  });
-});
-
-const modales = document.querySelectorAll(".presupuesto__modal");
-
-modales.forEach((modal) => {
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) modal.hidden = true;
-  });
+  if (event.target.classList.contains("presupuesto__modal")) {
+    event.target.hidden = true;
+  }
 });
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    modales.forEach((modal) => {
-      modal.hidden = true;
-    });
+    cerrarModales();
+    return;
+  }
+
+  const tarjeta = event.target.closest?.(".presupuestos__mostrar__link[data-modal]");
+  if (tarjeta && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    abrirModal(tarjeta.dataset.modal, tarjeta.dataset.detalleUrl);
   }
 });
 
-const botonesEditar = document.querySelectorAll("[data-editar-presupuesto]");
+// Editar: muestra el formulario dentro de la misma ventana.
+document.addEventListener("click", async (event) => {
+  const boton = event.target.closest("[data-editar-presupuesto]");
+  if (!boton) return;
 
-botonesEditar.forEach((boton) => {
-  boton.addEventListener("click", async () => {
-    const modal = boton.closest(".presupuesto__modal");
+  const modal = boton.closest(".presupuesto__modal");
+  const detalle = modal.querySelector(".presupuesto__detalle");
+  const edicion = modal.querySelector(".presupuesto__edicion");
 
-    const detalle = modal.querySelector(".presupuesto__detalle");
+  detalle.hidden = true;
+  edicion.hidden = false;
 
-    const edicion = modal.querySelector(".presupuesto__edicion");
+  // Si ya se cargó, no volver a solicitarlo.
+  if (edicion.dataset.cargado === "true") return;
 
-    detalle.hidden = true;
-    edicion.hidden = false;
+  try {
+    const response = await fetch(edicion.dataset.formUrl);
 
-    // Si ya se cargó, no volver a solicitarlo.
-    if (edicion.dataset.cargado === "true") return;
-
-    try {
-      const response = await fetch(edicion.dataset.formUrl);
-
-      if (!response.ok) {
-        throw new Error("No se pudo cargar el formulario");
-      }
-
-      edicion.innerHTML = await response.text();
-      edicion.dataset.cargado = "true";
-    } catch (error) {
-      edicion.innerHTML = `
-        <p>No se pudo cargar el formulario.</p>
-        <button type="button" class="presupuesto__volver">
-          Volver
-        </button>
-      `;
+    if (!response.ok) {
+      throw new Error("No se pudo cargar el formulario");
     }
-  });
+
+    edicion.innerHTML = await response.text();
+    edicion.dataset.cargado = "true";
+  } catch (error) {
+    edicion.innerHTML = `
+      <p>No se pudo cargar el formulario.</p>
+      <button type="button" class="presupuesto__cancelar__editar">
+        Volver
+      </button>
+    `;
+  }
 });
 
 document.addEventListener("submit", async (event) => {

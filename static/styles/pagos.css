@@ -775,3 +775,9 @@
     padding: var(--space-3);
   }
 }
+
+/* El total ocupa toda la fila de la grilla. */
+.pagos__panel .listado__total {
+  grid-column: 1 / -1;
+  margin: 0;
+}

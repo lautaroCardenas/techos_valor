@@ -69,7 +69,7 @@
 
         <section class="presupuesto__seccion">
             <h4 class="presupuesto__subtitulo">Observación</h4>
-            <p class="presupuesto__parrafo">{{ presupuesto.observacion }}</p>
+            <p class="presupuesto__parrafo">{{ presupuesto.observacion|linebreaksbr }}</p>
         </section>
 
         <section class="presupuesto__seccion">
@@ -134,7 +134,7 @@
                 </div>
                 <div class="presupuesto__obra__item presupuesto__obra__item--completo">
                     <dt>Observaciones de la obra</dt>
-                    <dd>{{ presupuesto.obra.observacion|default:"Sin observaciones" }}</dd>
+                    <dd>{{ presupuesto.obra.observacion|default:"Sin observaciones"|linebreaksbr }}</dd>
                 </div>
             </dl>
         </section>

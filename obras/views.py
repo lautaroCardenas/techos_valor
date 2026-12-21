@@ -9,6 +9,7 @@ from servicios.envio_unico import envio_unico
 from django.db import transaction
 from django.utils import timezone
 from agenda.sincronizacion import sincronizar_eventos_obra, borrar_eventos_automaticos
+from servicios.paginacion import paginar
 
 # Create your views here.
 
@@ -26,7 +27,7 @@ def obra_finalizada(obra):
 def obras_total(request):
     # El template muestra cliente, zona y estado de cada obra: se traen con un JOIN
     # en la misma consulta en vez de una consulta extra por obra.
-    obras = (Obra.objects.select_related('cliente', 'zona', 'estado').prefetch_related("fechas_visita").order_by('-fecha_contacto'))
+    obras = (Obra.objects.select_related('cliente', 'zona', 'estado').prefetch_related("fechas_visita").order_by('-fecha_contacto', '-id'))
 
     search_input = request.GET.get('search', '').strip()
     filtro_estado = request.GET.get('estado', '').strip()
@@ -44,6 +45,9 @@ def obras_total(request):
             Q(fecha_fin__isnull=True) |
             Q(fecha_fin__gt=timezone.localdate())
         )    
+
+    # Las más recientes primero, de a una página por vez.
+    obras = paginar(request, obras)
 
     return render(request, 'obras/obras.html', {'obras': obras, 'search_input': search_input, 'filtro_estado': filtro_estado})
 
