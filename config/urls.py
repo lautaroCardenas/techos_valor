@@ -16,12 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include, re_path
-from .views import not_found
+from .views import not_found, salud
 
 handler404 = not_found
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Lo visita UptimeRobot cada 5 minutos para que Render no apague la página.
+    path('salud/', salud, name='salud'),
     path('', include('login.urls', namespace="login")),
     path('obras/', include('obras.urls', namespace="obras")),
     path('presupuestos/', include('presupuestos.urls', namespace="presupuestos")),
