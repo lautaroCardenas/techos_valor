@@ -21,7 +21,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 
 from ajustes.models import Configuracion
@@ -206,6 +206,10 @@ class Command(BaseCommand):
         with transaction.atomic():
             borrados = self.borrar_datos()
             resumen = self.cargar(filas_obras, filas_presupuestos, filas_pagos, descripciones)
+            # Postgres revisa las relaciones entre tablas recién al guardar: se revisan
+            # ahora para que la simulación también avise si algo impide borrar o cargar
+            # (por ejemplo, tablas de otra rama que apuntan a las obras).
+            connection.check_constraints()
             if not opciones["confirmar"]:
                 transaction.set_rollback(True)
 
