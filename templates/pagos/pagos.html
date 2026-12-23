@@ -34,9 +34,25 @@
               <option value="curso" {% if estado_obra_filter == 'curso' %}selected{% endif %}>
                   Obras en curso
               </option>
+              <option value="finalizada" {% if estado_obra_filter == 'finalizada' %}selected{% endif %}>
+                  Obras finalizadas
+              </option>
             </select>
-          
 
+          <select name="pago" class="pagos__input pagos__dropdown">
+            <option value="" {% if pago_filter == '' %}selected{% endif %}>
+                Todos los pagos
+            </option>
+
+            <option value="pagado" {% if pago_filter == 'pagado' %}selected{% endif %}>
+                Pagados
+            </option>
+
+            <option value="pendiente" {% if pago_filter == 'pendiente' %}selected{% endif %}>
+                Pendientes
+            </option>
+          </select>
+          
           <button class="pagos__btn">
             <svg class="pagos__btn__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
             <span class="pagos__btn__text">Buscar</span>

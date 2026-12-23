@@ -28,16 +28,21 @@ document.addEventListener("DOMContentLoaded", () => {
     form.reset();
     errores.textContent = "";
 
+    form.elements["fecha"].disabled = false;
+    form.elements["obra"].disabled = false;
+
     if (evento) {
       const p = evento.extendedProps;
       titulo.textContent = "Editar evento";
       form.elements["titulo"].value = evento.title;
       form.elements["fecha"].value = p.fecha;
-      form.elements["tipo"].value = p.tipo ?? "";
-      form.elements["estado"].value = p.estado ?? "";
       form.elements["obra"].value = p.obra ?? "";
       form.elements["descripcion"].value = p.descripcion;
-      btnEliminar.hidden = false;
+      if (p.automatico) {
+        form.elements["fecha"].disabled = true;
+        form.elements["obra"].disabled = true;
+      }
+      btnEliminar.hidden = p.automatico;
     } else {
       titulo.textContent = "Nuevo evento";
       form.elements["fecha"].value = fechaInicial;

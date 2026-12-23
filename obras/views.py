@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Obra, FechaVisita
+from .models import Obra, FechaVisita, EstadoObra
 from django.db.models import Q
 from django.contrib import messages
 from .forms import ObraForm, ClienteForm, FechaVisitaFormSet
@@ -30,6 +30,7 @@ def obras_total(request):
     obras = (Obra.objects.select_related('cliente', 'zona', 'estado').prefetch_related("fechas_visita").order_by('-fecha_contacto', '-id'))
 
     search_input = request.GET.get('search', '').strip()
+    filtro_finalizacion = request.GET.get('finalizacion', '').strip()
     filtro_estado = request.GET.get('estado', '').strip()
 
     if (search_input):
@@ -40,16 +41,26 @@ def obras_total(request):
             Q(zona__localidad__icontains=search_input)
         )
 
-    if filtro_estado == 'curso':
+    if filtro_finalizacion == 'curso':
         obras = obras.filter(
             Q(fecha_fin__isnull=True) |
             Q(fecha_fin__gt=timezone.localdate())
-        )    
+        )   
+    elif filtro_finalizacion == 'finalizada':
+        obras = obras.filter(
+            fecha_fin__isnull=False,
+            fecha_fin__lte=timezone.localdate()
+        )
 
+    if filtro_estado:
+        obras = obras.filter(estado_id=filtro_estado)
+
+    estados_obra = EstadoObra.objects.all().order_by('estado')
+    
     # Las más recientes primero, de a una página por vez.
     obras = paginar(request, obras)
 
-    return render(request, 'obras/obras.html', {'obras': obras, 'search_input': search_input, 'filtro_estado': filtro_estado})
+    return render(request, 'obras/obras.html', {'obras': obras, 'search_input': search_input, 'filtro_finalizacion': filtro_finalizacion, 'filtro_estado': filtro_estado, 'estados_obra': estados_obra,})
 
 def obra_detalle(request, pk):
     
