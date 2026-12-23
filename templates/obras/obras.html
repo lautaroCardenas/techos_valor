@@ -22,10 +22,25 @@
         
         <div class="obras__filtros__fila">
             <select name="estado" class="obras__input obras__dropdown">
-                <option value="" {% if filtro_estado == '' %}selected{% endif %}>Todas las obras</option>
-                <option value="curso" {% if filtro_estado == 'curso' %}selected{% endif %}>
+                <option value="" {% if filtro_finalizacion == '' %}selected{% endif %}>Todas las obras</option>
+                <option value="curso" {% if filtro_finalizacion == 'curso' %}selected{% endif %}>
                     Obras en curso
                 </option>
+                <option value="finalizada" {% if filtro_finalizacion == 'finalizada' %}selected{% endif %}>
+                    Finalizadas
+                </option>
+            </select>
+            <select name="estado" class="obras__input obras__dropdown">
+                <option value="" {% if filtro_estado == '' %}selected{% endif %}>
+                    Todos los estados
+                </option>
+
+                {% for estado in estados_obra %}
+                    <option value="{{ estado.pk }}"
+                        {% if filtro_estado == estado.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ estado.estado }}
+                    </option>
+                {% endfor %}
             </select>
             <button class="obras__btn">
                 <svg class="obras__btn__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>

@@ -23,6 +23,7 @@ def pagos_total(request):
     search_input = request.GET.get('search_input', '').strip()
     negocio_filter = request.GET.get('negocio', '').strip()
     estado_obra_filter = request.GET.get('estado', '').strip()
+    pago_filter = request.GET.get('pago', '').strip()
 
     presupuestos = Presupuesto.objects.filter(aceptado=True).select_related('obra__cliente', 'obra__zona', 'material', 'superficie').order_by('-fecha_actual', '-id')
 
@@ -42,6 +43,11 @@ def pagos_total(request):
             Q(obra__fecha_fin__isnull=True) |
             Q(obra__fecha_fin__gt=timezone.localdate()) 
         )
+    elif estado_obra_filter == 'finalizada':
+        presupuestos = presupuestos.filter(
+            obra__fecha_fin__isnull=False,
+            obra__fecha_fin__lte=timezone.localdate()
+        )
 
     # presupuestos = Presupuesto.objects.filter(
     #     aceptado=True
@@ -56,9 +62,15 @@ def pagos_total(request):
         resto_actual=Coalesce(Subquery(ultimo_resto), F('monto'), output_field=DecimalField())
     )
 
+    if pago_filter == 'pagado':
+        presupuestos = presupuestos.filter(resto_actual=0)
+
+    elif pago_filter == 'pendiente':
+        presupuestos = presupuestos.filter(resto_actual__gt=0)
+
     presupuestos = paginar(request, presupuestos)
 
-    return render(request, 'pagos/pagos.html', {'pagos': pagos, 'presupuestos': presupuestos, 'search_input': search_input, 'negocio_filter': negocio_filter, 'estado_obra_filter': estado_obra_filter})
+    return render(request, 'pagos/pagos.html', {'pagos': pagos, 'presupuestos': presupuestos, 'search_input': search_input, 'negocio_filter': negocio_filter, 'estado_obra_filter': estado_obra_filter, 'pago_filter': pago_filter})
 
 def pago_detalle(request, obra_pk, presupuesto_pk):
     try:
